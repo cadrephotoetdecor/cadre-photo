@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Cadre Photo">
+    <title>CADRE PHOTO ET DECOR — Portail Équipe &amp; Devis</title>
+    <style>
+        :root {
+            --slate-950: #020617;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748b;
+            --slate-400: #94a3b8;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+            --amber-700: #b45309;
+            --amber-600: #d97706;
+            --amber-500: #f59e0b;
+            --amber-400: #fbbf24;
+            --amber-100: #fef3c7;
+            --amber-50: #fffbeb;
+            --emerald-700: #047857;
+            --emerald-600: #059669;
+            --emerald-500: #10b981;
+            --emerald-100: #d1fae5;
+            --emerald-50: #ecfdf5;
+            --rose-800: #9f1239;
+            --rose-700: #be123c;
+            --rose-600: #e11d48;
+            --rose-100: #ffe4e6;
+            --rose-50: #fff1f2;
+            --sky-700: #0369a1;
+            --sky-600: #0284c7;
+            --sky-100: #e0f2fe;
+            --sky-50: #f0f9ff;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--slate-100);
+            color: var(--slate-900);
+            line-height: 1.45;
+            overflow-x: hidden;
+        }
+
+        .hidden { display: none !important; }
+        button { font-family: inherit; cursor: pointer; border: none; background: none; }
+        .pressable:active { transform: scale(0.98); }
+
+        /* ==========================================================================
+           ÉCRAN DE CONNEXION SÉCURISÉ
+           ========================================================================== */
+        .login-screen {
+            min-height: 100vh;
+            background: linear-gradient(145deg, var(--slate-950), var(--slate-900) 55%, #1e293b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            border-radius: 22px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+        }
+        .login-top {
+            background: var(--slate-900);
+            color: #fff;
+            padding: 26px 24px 22px;
+            text-align: center;
+            border-bottom: 1px solid var(--slate-800);
+        }
+        .login-logo {
+            width: 54px;
+            height: 54px;
+            margin: 0 auto 12px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--amber-500), var(--amber-700));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 8px 18px rgba(217, 119, 6, 0.35);
+        }
+        .login-top h1 { font-size: 18px; font-weight: 900; letter-spacing: 0.03em; }
+        .login-top p { font-size: 12px; color: var(--amber-400); margin-top: 4px; font-weight: 600; }
+        .login-body { padding: 24px; display: flex; flex-direction: column; gap: 15px; }
+        .login-error {
+            background: var(--rose-50);
+            border: 1px solid #fecdd3;
+            color: var(--rose-700);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 10px 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .login-hint {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 11px;
+            color: var(--slate-600);
+        }
+
+        /* ==========================================================================
+           EN-TÊTE & NAVIGATION
+           ========================================================================== */
+        .app-header {
+            background: var(--slate-900);
+            color: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            border-bottom: 1px solid var(--slate-800);
+            box-shadow: var(--shadow-md);
+        }
+        .header-inner {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 11px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--amber-500), var(--amber-700));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .brand-title { font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: #fff; }
+        .brand-sub { font-size: 11px; color: var(--slate-300); display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+        .role-pill {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 99px;
+            text-transform: uppercase;
+        }
+        .role-admin { background: var(--amber-500); color: var(--slate-950); }
+        .role-seller { background: var(--emerald-600); color: #fff; }
+
+        .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .btn-hdr {
+            background: var(--slate-800);
+            color: #fff;
+            border: 1px solid var(--slate-700);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 10px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-hdr.amber { color: var(--amber-400); }
+        .btn-hdr.sky { color: #7dd3fc; }
+        .btn-hdr.danger { background: rgba(225, 29, 72, 0.16); border-color: rgba(225, 29, 72, 0.4); color: #fda4af; }
+        .btn-hdr:hover { background: var(--slate-700); }
+
+        /* ==========================================================================
+           CONTENEUR & GRILLE
+           ========================================================================== */
+        .main-container {
+            width: 100%;
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 16px 16px 130px;
+        }
+        .tarif-banner {
+            background: #fff;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: var(--slate-600);
+            box-shadow: var(--shadow-sm);
+        }
+        .tarif-list { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .amber-val { color: var(--amber-700); font-weight: 700; }
+        .link-btn { color: var(--amber-700); font-weight: 700; font-size: 12px; text-decoration: underline; }
+
+        .layout-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+        @media (min-width: 1024px) {
+            .layout-grid { max-width: 760px; margin: 0 auto; }
+            .main-container { padding-bottom: 32px; }
+        }
+
+        /* ==========================================================================
+           CARTES & FORMULAIRES
+           ========================================================================== */
+        .card {
+            background: #fff;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--slate-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--slate-50);
+        }
+        .card-title { font-size: 15px; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 8px; }
+        .card-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+        .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+        .field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--slate-600);
+            margin-bottom: 5px;
+        }
+        .input-control, .select-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid var(--slate-300);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--slate-900);
+            background: #fff;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        .input-control:focus, .select-control:focus { border-color: var(--amber-600); }
+        .input-whatsapp { border-color: #a7f3d0; background: var(--emerald-50); }
+
+        .grid-ref-qty { display: grid; grid-template-columns: 1fr 125px; gap: 10px; }
+        @media (max-width: 420px) { .grid-ref-qty { grid-template-columns: 1fr; } }
+        .rel-box { position: relative; }
+        .input-with-btn { position: relative; display: flex; align-items: center; }
+        .input-with-btn .input-control { padding-right: 38px; }
+        .dropdown-arrow-btn {
+            position: absolute;
+            right: 6px;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--slate-500);
+        }
+        .dropdown-list {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 4px);
+            max-height: 230px;
+            overflow-y: auto;
+            background: #fff;
+            border: 1.5px solid var(--slate-300);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            z-index: 40;
+        }
+        .dropdown-item {
+            width: 100%;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--slate-100);
+            text-align: left;
+            font-size: 13px;
+        }
+        .dropdown-item:hover { background: var(--amber-50); }
+        .dropdown-item-ref { font-weight: 800; color: var(--slate-900); }
+        .dropdown-item-ind {
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--amber-100);
+            color: var(--amber-700);
+            padding: 2px 8px;
+            border-radius: 99px;
+        }
+        .badge-auto {
+            display: inline-block;
+            background: var(--emerald-100);
+            color: var(--emerald-700);
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 99px;
+            text-transform: none;
+            margin-left: 4px;
+        }
+
+        .qty-stepper {
+            display: flex;
+            align-items: center;
+            border: 1.5px solid var(--slate-300);
+            border-radius: 10px;
+            overflow: hidden;
+            height: 42px;
+        }
+        .qty-btn { width: 36px; height: 100%; background: var(--slate-100); font-size: 18px; font-weight: 800; color: var(--slate-700); }
+        .qty-input { width: 100%; border: none; text-align: center; font-size: 15px; font-weight: 800; color: var(--slate-900); outline: none; }
+
+        .dim-panel {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .preset-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .preset-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+        .preset-btn {
+            background: #fff;
+            border: 1px solid var(--slate-300);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--slate-700);
+        }
+        .preset-btn:hover { border-color: var(--amber-600); color: var(--amber-700); }
+
+        .dim-inputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .input-unit-wrap { position: relative; display: flex; align-items: center; }
+        .input-unit-wrap .input-control, .input-unit-wrap .livraison-input { padding-right: 36px; }
+        .unit-tag { position: absolute; right: 10px; font-size: 12px; font-weight: 700; color: var(--slate-400); pointer-events: none; }
+
+        .dim-metrics-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--slate-600); }
+        .status-pill { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
+        .pill-neutral { background: var(--slate-200); color: var(--slate-700); }
+        .pill-amber { background: var(--amber-100); color: var(--amber-700); }
+        .pill-rose { background: var(--rose-100); color: var(--rose-800); }
+
+        .preview-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #fff;
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            padding: 10px;
+        }
+        .preview-stage {
+            width: 88px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--slate-100);
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        .frame-box {
+            border: 4px solid var(--slate-800);
+            background: #e0f2fe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--slate-800);
+            transition: all 0.2s;
+        }
+        .frame-box.toile-mode { border-color: var(--amber-700); background: var(--amber-100); }
+        .frame-box.marie-louise-mode { box-shadow: inset 0 0 0 5px #fffbeb; }
+        .preview-info-title { font-size: 12px; font-weight: 800; color: var(--slate-800); }
+        .preview-info-desc { font-size: 11px; color: var(--slate-500); margin-top: 2px; }
+        .preview-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+
+        .unit-switch { display: inline-flex; background: var(--slate-100); padding: 2px; border-radius: 8px; border: 1px solid var(--slate-200); }
+        .unit-switch-btn { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; color: var(--slate-600); }
+        .unit-switch-btn.active { background: #fff; color: var(--slate-900); box-shadow: var(--shadow-sm); }
+        .indice-input-wrap { position: relative; display: flex; align-items: center; }
+        .indice-input {
+            width: 100%;
+            padding: 10px 70px 10px 12px;
+            border: 1.5px solid var(--amber-500);
+            background: var(--amber-50);
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--slate-900);
+            outline: none;
+        }
+        .indice-badge-unit { position: absolute; right: 10px; font-size: 11px; font-weight: 800; color: var(--amber-700); }
+        .formula-hint { font-size: 11px; color: var(--slate-500); margin-top: 4px; }
+
+        .option-box, .select-panel, .livraison-card {
+            border: 1.5px solid var(--slate-200);
+            border-radius: 12px;
+            padding: 11px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #fff;
+        }
+        .livraison-card { flex-direction: column; align-items: stretch; }
+        .livraison-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+        .livraison-subpanel { padding-top: 10px; border-top: 1px dashed var(--slate-200); }
+        .livraison-input {
+            width: 100%;
+            padding: 9px 36px 9px 12px;
+            border: 1.5px solid var(--emerald-500);
+            background: var(--emerald-50);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--slate-900);
+            outline: none;
+        }
+        .option-left { display: flex; align-items: center; gap: 10px; }
+        .option-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .icon-amber { background: var(--amber-100); color: var(--amber-700); }
+        .icon-slate { background: var(--slate-100); color: var(--slate-700); }
+        .icon-emerald { background: var(--emerald-100); color: var(--emerald-700); }
+        .option-title { font-size: 13px; font-weight: 800; color: var(--slate-900); }
+        .option-desc { font-size: 11px; color: var(--slate-500); }
+
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; background: var(--slate-300); border-radius: 99px; transition: 0.2s; cursor: pointer; }
+        .slider:before {
+            content: "";
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+        .switch input:checked + .slider { background: var(--emerald-600); }
+        .switch input:checked + .slider:before { transform: translateX(20px); }
+
+        /* ==========================================================================
+           RÉSULTAT EN DIRECT
+           ========================================================================== */
+        .result-card {
+            margin-top: 16px;
+            background: var(--slate-900);
+            color: #fff;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+        .result-header {
+            background: var(--slate-950);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--slate-800);
+        }
+        .result-header-title { font-size: 13px; font-weight: 800; color: var(--slate-200); }
+        .result-dim-badge { background: var(--slate-800); color: var(--amber-400); font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
+        .result-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .breakdown-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .breakdown-name { display: block; font-size: 13px; font-weight: 700; color: #fff; }
+        .breakdown-sub { display: block; font-size: 11px; color: var(--slate-400); }
+        .breakdown-val { font-size: 13px; font-weight: 800; color: var(--slate-200); white-space: nowrap; }
+        .breakdown-val.amber { color: var(--amber-400); }
+        .breakdown-val.emerald { color: var(--emerald-500); }
+
+        .totals-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding-top: 4px; }
+        .total-caption { font-size: 11px; color: var(--slate-400); text-transform: uppercase; font-weight: 700; }
+        .unit-price-val { font-size: 20px; font-weight: 800; color: #fff; }
+        .line-price-val { font-size: 22px; font-weight: 900; color: var(--amber-400); }
+
+        .btn-primary-amber {
+            width: 100%;
+            background: linear-gradient(135deg, var(--amber-500), var(--amber-600));
+            color: var(--slate-950);
+            font-size: 14px;
+            font-weight: 800;
+            padding: 13px 16px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* ==========================================================================
+           DEVIS CLIENT, NOTIFICATION E-MAIL & WHATSAPP
+           ========================================================================== */
+        .badge-count { background: var(--amber-100); color: var(--amber-700); font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; }
+        .btn-ghost-sm { font-size: 12px; font-weight: 700; color: var(--slate-600); padding: 5px 10px; border-radius: 8px; background: var(--slate-100); }
+        .btn-danger-sm { font-size: 12px; font-weight: 700; color: var(--rose-700); padding: 5px 10px; border-radius: 8px; background: var(--rose-50); }
+        .client-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 480px) { .client-grid { grid-template-columns: 1fr; } }
+
+        .empty-quote { text-align: center; padding: 26px 16px; border: 1.5px dashed var(--slate-300); border-radius: 12px; background: var(--slate-50); }
+        .empty-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--slate-200);
+            color: var(--slate-600);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            margin: 0 auto 8px;
+        }
+        .quote-item-card { border: 1px solid var(--slate-200); background: var(--slate-50); border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; gap: 8px; }
+        .quote-item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+        .quote-item-title { font-size: 13px; font-weight: 800; color: var(--slate-900); }
+        .quote-item-title span { color: var(--slate-600); font-weight: 700; }
+        .quote-item-meta { font-size: 11px; color: var(--slate-500); margin-top: 2px; }
+        .quote-item-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 7px; border-top: 1px solid var(--slate-200); font-size: 12px; }
+        .mini-qty-group { display: flex; align-items: center; gap: 6px; }
+        .mini-qty-btn { width: 24px; height: 24px; border-radius: 6px; background: #fff; border: 1px solid var(--slate-300); font-weight: 800; }
+        .quote-item-total { font-size: 14px; font-weight: 900; color: var(--slate-900); }
+
+        .summary-section { border-top: 1.5px solid var(--slate-200); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+        .summary-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--slate-600); }
+        .discount-controls { display: flex; align-items: center; gap: 6px; }
+        .discount-input { width: 90px; padding: 6px 8px; border: 1.5px solid var(--slate-300); border-radius: 8px; font-size: 13px; font-weight: 700; text-align: right; }
+        .grand-total-box { background: var(--slate-900); color: #fff; padding: 13px 14px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; }
+        .grand-total-label { font-size: 13px; font-weight: 800; text-transform: uppercase; color: var(--slate-300); }
+        .grand-total-val { font-size: 20px; font-weight: 900; color: var(--amber-400); }
+
+        .btn-validate-mail {
+            width: 100%;
+            background: linear-gradient(135deg, var(--sky-600), var(--sky-700));
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 12px 14px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+        .action-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        @media (max-width: 460px) { .action-grid-2 { grid-template-columns: 1fr; } }
+        .btn-pdf-download {
+            background: var(--amber-600);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 11px 12px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-whatsapp-send {
+            background: var(--emerald-600);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 11px 12px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-secondary-light {
+            background: var(--slate-100);
+            color: var(--slate-800);
+            border: 1px solid var(--slate-300);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 10px 12px;
+            border-radius: 10px;
+        }
+        .btn-secondary-dark {
+            background: var(--slate-800);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 10px 12px;
+            border-radius: 10px;
+        }
+        .mail-status-note {
+            background: var(--sky-50);
+            border: 1px solid #bae6fd;
+            color: var(--sky-700);
+            font-size: 11px;
+            padding: 9px 11px;
+            border-radius: 10px;
+        }
+
+        /* ==========================================================================
+           BARRES MOBILES & TOASTS
+           ========================================================================== */
+        .mobile-live-bar {
+            position: fixed;
+            left: 12px;
+            right: 12px;
+            bottom: 68px;
+            background: var(--slate-900);
+            color: #fff;
+            border: 1px solid var(--slate-700);
+            border-radius: 14px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-md);
+            z-index: 25;
+        }
+        .mobile-live-caption { display: block; font-size: 10px; color: var(--slate-400); text-transform: uppercase; font-weight: 700; }
+        .mobile-live-price { font-size: 16px; font-weight: 900; color: var(--amber-400); }
+        .mobile-live-btn { background: var(--amber-500); color: var(--slate-950); font-size: 12px; font-weight: 800; padding: 8px 12px; border-radius: 10px; }
+        .mobile-bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 60px;
+            background: #fff;
+            border-top: 1px solid var(--slate-200);
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            z-index: 30;
+        }
+        .mobile-bottom-nav.admin-grid { grid-template-columns: repeat(2, 1fr); }
+        .nav-tab-btn {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--slate-500);
+        }
+        .nav-tab-btn.active { color: var(--amber-700); }
+        .nav-badge {
+            position: absolute;
+            top: 6px;
+            right: calc(50% - 22px);
+            background: var(--rose-600);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 99px;
+        }
+        @media (min-width: 1024px) {
+            .mobile-live-bar, .mobile-bottom-nav { display: none !important; }
+        }
+
+        #toast-container {
+            position: fixed;
+            top: 68px;
+            right: 16px;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .toast-item {
+            background: var(--slate-900);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 10px 14px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-md);
+            transition: opacity 0.25s;
+        }
+        .toast-success { border-left: 4px solid var(--emerald-500); }
+        .toast-error { border-left: 4px solid var(--rose-600); }
+        .toast-info { border-left: 4px solid var(--amber-500); }
+
+        /* ==========================================================================
+           MODALES ADMIN
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.72);
+            z-index: 90;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-box {
+            background: #fff;
+            width: 100%;
+            max-width: 720px;
+            max-height: 88vh;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+        }
+        .modal-box.sm { max-width: 500px; }
+        .modal-head {
+            background: var(--slate-900);
+            color: #fff;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .modal-head h3 { font-size: 15px; font-weight: 800; }
+        .modal-head p { font-size: 11px; color: var(--slate-300); margin-top: 2px; }
+        .modal-close { color: #fff; font-size: 16px; font-weight: 800; width: 32px; height: 32px; border-radius: 8px; background: var(--slate-800); }
+        .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+        .modal-foot { padding: 12px 18px; border-top: 1px solid var(--slate-200); background: var(--slate-50); display: flex; justify-content: flex-end; gap: 8px; }
+
+        .bulk-box {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .bulk-textarea { width: 100%; border: 1px solid var(--slate-300); border-radius: 8px; padding: 8px; font-family: monospace; font-size: 12px; }
+        .add-ref-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
+        @media (max-width: 520px) { .add-ref-form { grid-template-columns: 1fr; } }
+
+        .catalog-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .catalog-search { flex: 1; min-width: 150px; padding: 7px 10px; border: 1px solid var(--slate-300); border-radius: 8px; font-size: 12px; }
+        .tool-chip { font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 8px; }
+        .chip-emerald { background: var(--emerald-100); color: var(--emerald-700); }
+        .chip-slate { background: var(--slate-200); color: var(--slate-800); }
+        .chip-amber { background: var(--amber-100); color: var(--amber-700); }
+        .chip-rose { background: var(--rose-100); color: var(--rose-800); }
+
+        .table-wrap { border: 1px solid var(--slate-200); border-radius: 10px; overflow-x: auto; max-height: 270px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th { background: var(--slate-100); text-align: left; padding: 8px 10px; font-weight: 800; color: var(--slate-700); position: sticky; top: 0; }
+        td { padding: 8px 10px; border-top: 1px solid var(--slate-100); }
+        .table-ind-input { width: 85px; padding: 4px 7px; border: 1px solid var(--slate-300); border-radius: 6px; font-weight: 700; }
+
+        .history-item {
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            padding: 12px;
+            background: var(--slate-50);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .history-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        /* ==========================================================================
+           IMPRESSION / PDF
+           ========================================================================== */
+        .print-only { display: none; }
+        @media print {
+            body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .main-container { max-width: 100% !important; padding: 0 !important; }
+            .layout-grid { display: block !important; }
+            .print-container { display: block !important; width: 100% !important; }
+            .card { border: none !important; box-shadow: none !important; }
+            .print-header-box {
+                padding: 16px 0;
+                border-bottom: 2px solid #0f172a;
+                margin-bottom: 12px;
+                display: flex !important;
+                justify-content: space-between;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================================================
+         1. ÉCRAN DE CONNEXION OBLIGATOIRE (MOT DE PASSE PAR UTILISATEUR)
+         ========================================================================== -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-card">
+            <div class="login-top">
+                <div class="login-logo">
+                    <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <h1>CADRE PHOTO ET DECOR</h1>
+                <p>Arkadia Analakely • Box 02 au 1er étage</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="login-body">
+                <div>
+                    <label for="login-username" class="field-label">Identifiant utilisateur</label>
+                    <input type="text" id="login-username" required autocomplete="username" autocapitalize="none"
+                        placeholder="Ex: admin ou vendeur1" class="input-control">
+                </div>
+
+                <div>
+                    <label for="login-password" class="field-label">Mot de passe</label>
+                    <div class="input-with-btn">
+                        <input type="password" id="login-password" required autocomplete="current-password"
+                            placeholder="••••••••" class="input-control">
+                        <button type="button" onclick="toggleLoginPasswordVisibility()" class="dropdown-arrow-btn" title="Afficher / Masquer le mot de passe" aria-label="Afficher ou masquer le mot de passe">
+                            <svg id="eye-icon-show" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg id="eye-icon-hide" class="hidden" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="login-error-box" class="login-error hidden">
+                    Identifiant ou mot de passe incorrect.
+                </div>
+
+                <button type="submit" class="btn-primary-amber pressable">
+                    <span>Se connecter à l'espace devis</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         2. APPLICATION PRINCIPALE (APRÈS CONNEXION)
+         ========================================================================== -->
+    <div id="app-shell" class="hidden" style="flex-direction:column; min-height:100vh;">
+
+        <div id="toast-container" class="no-print"></div>
+
+        <!-- EN-TÊTE BOUTIQUE -->
+        <header class="app-header no-print">
+            <div class="header-inner">
+                <div class="brand-wrap">
+                    <div class="brand-icon">
+                        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                            <rect x="7" y="7" width="10" height="10" rx="1"></rect>
+                            <path d="M3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4"></path>
+                        </svg>
+                    </div>
+                    <div style="min-width:0;">
+                        <h1 class="brand-title">CADRE PHOTO ET DECOR</h1>
+                        <p class="brand-sub">
+                            <span>Arkadia Analakely • Box 02 au 1er étage</span>
+                            <span id="header-user-badge" class="role-pill role-seller">vendeur1</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <!-- Boutons réservés à l'Administrateur -->
+                    <button type="button" onclick="toggleHistoryModal(true)" class="btn-hdr sky admin-only hidden pressable">
+                        <span>Journal Calculs (<span id="header-history-count">0</span>)</span>
+                    </button>
+
+                    <button type="button" onclick="syncCloudNow(true)" class="btn-hdr pressable" title="Synchroniser avec les autres appareils" style="color:#6ee7b7;">
+                        <span id="cloud-sync-indicator">● Sync Cloud</span>
+                    </button>
+
+                    <button type="button" onclick="toggleUsersModal(true)" class="btn-hdr amber admin-only hidden pressable">
+                        <span>Utilisateurs</span>
+                    </button>
+
+                    <button type="button" onclick="toggleCatalogModal(true)" class="btn-hdr amber admin-only hidden pressable">
+                        <span>Catalogue (<span id="header-catalog-count">119</span>)</span>
+                    </button>
+
+                    <button type="button" onclick="toggleSettingsModal(true)" class="btn-hdr admin-only hidden pressable">
+                        <span>Tarifs</span>
+                    </button>
+
+                    <!-- Bouton Déconnexion pour tous -->
+                    <button type="button" onclick="logoutUser()" class="btn-hdr danger pressable" title="Verrouiller et changer d'utilisateur">
+                        <span>Déconnexion</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENU PRINCIPAL -->
+        <main class="main-container">
+
+            <!-- Bandeau tarifs actifs (Admin uniquement) -->
+            <div id="tarif-banner" class="tarif-banner admin-only hidden no-print">
+                <div class="tarif-list">
+                    <span><strong>Tarifs actifs :</strong></span>
+                    <span>Vitre : <strong id="badge-vitre">L × l × 12</strong></span>
+                    <span>Isorel : <strong id="badge-isorel">L × l × 2</strong></span>
+                    <span>Marie-Louise : <strong id="badge-ml">L × l × 6</strong></span>
+                </div>
+                <button type="button" onclick="toggleUsersModal(true)" class="link-btn">Gérer les mots de passe</button>
+            </div>
+
+            <div class="layout-grid">
+
+                <!-- COLONNE UNIQUE : CALCULATEUR AVEC BOUTON CALCUL & HISTORIQUE ADMIN -->
+                <div id="tab-panel-calc" class="no-print">
+                    <section class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <svg width="18" height="18" fill="none" stroke="#d97706" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                                    <line x1="8" y1="6" x2="16" y2="6"></line>
+                                    <line x1="8" y1="10" x2="16" y2="10"></line>
+                                    <line x1="8" y1="14" x2="12" y2="14"></line>
+                                </svg>
+                                <span>Paramètres du cadre</span>
+                            </h2>
+                            <button type="button" onclick="resetForm()" class="btn-ghost-sm pressable">Effacer</button>
+                        </div>
+
+                        <div class="card-body">
+                            <!-- Réf. Baguette + Quantité -->
+                            <div class="grid-ref-qty">
+                                <div class="rel-box">
+                                    <div class="field-label-row">
+                                        <label for="input-ref" class="field-label" style="margin:0;">
+                                            Réf. Baguette <span id="ref-match-badge" class="badge-auto hidden">Réf. reconnue ✓</span>
+                                        </label>
+                                        <button type="button" onclick="toggleCatalogModal(true)" class="link-btn admin-only hidden" style="font-size:11px;">+ Gérer liste</button>
+                                    </div>
+                                    <div class="input-with-btn">
+                                        <input type="text" id="input-ref" autocomplete="off" autocorrect="off" autocapitalize="characters"
+                                            oninput="onRefInputChange()" onfocus="openRefDropdown()"
+                                            placeholder="Ex: 314, VOGUE, OXY GOLD..."
+                                            class="input-control">
+                                        <button type="button" onclick="toggleRefDropdown()" class="dropdown-arrow-btn" title="Ouvrir la liste">
+                                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div id="ref-dropdown-list" class="dropdown-list hidden"></div>
+                                </div>
+
+                                <div>
+                                    <label for="input-qty" class="field-label">Quantité</label>
+                                    <div class="qty-stepper">
+                                        <button type="button" onclick="adjustQty(-1)" class="qty-btn pressable">−</button>
+                                        <input type="number" inputmode="numeric" id="input-qty" value="1" min="1" step="1" oninput="calculate(false)" class="qty-input">
+                                        <button type="button" onclick="adjustQty(1)" class="qty-btn pressable">+</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Dimensions -->
+                            <div class="dim-panel">
+                                <div class="preset-row">
+                                    <span class="field-label" style="margin:0;">Dimensions (cm)</span>
+                                    <div class="preset-btns">
+                                        <button type="button" onclick="setDimensions(30, 40)" class="preset-btn pressable">30×40</button>
+                                        <button type="button" onclick="setDimensions(50, 70)" class="preset-btn pressable">50×70</button>
+                                        <button type="button" onclick="setDimensions(70, 100)" class="preset-btn pressable">70×100</button>
+                                        <button type="button" onclick="setDimensions(110, 140)" class="preset-btn pressable">110×140</button>
+                                    </div>
+                                </div>
+
+                                <div class="dim-inputs-grid">
+                                    <div>
+                                        <label for="input-longueur" class="field-label" style="text-transform:none;">Longueur (cm)</label>
+                                        <div class="input-unit-wrap">
+                                            <input type="number" inputmode="decimal" id="input-longueur" placeholder="0" min="0" step="0.1" oninput="calculate(false)" class="input-control">
+                                            <span class="unit-tag">cm</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label for="input-largeur" class="field-label" style="text-transform:none;">Largeur (cm)</label>
+                                        <div class="input-unit-wrap">
+                                            <input type="number" inputmode="decimal" id="input-largeur" placeholder="0" min="0" step="0.1" oninput="calculate(false)" class="input-control">
+                                            <span class="unit-tag">cm</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="dim-metrics-row">
+                                    <span>
+                                        Périmètre : <strong id="display-perimetre">0 cm</strong> •
+                                        Surface : <strong id="display-surface">0 cm²</strong>
+                                    </span>
+                                    <span id="badge-format-status" class="status-pill pill-neutral">Format Standard</span>
+                                </div>
+
+                                <!-- Alerte règle métier : format > 40x50 cm avec indice < 200 et vitre -->
+                                <div id="indice-format-warning" class="login-error hidden" style="text-align:left; font-size:11.5px; line-height:1.4;">
+                                    ⚠️ <strong>Incompatible :</strong> Pour un format supérieur à <strong>40×50 cm</strong> avec vitre, l'indice de la baguette doit être d'au moins <strong>200</strong> (ou choisissez un cadre <strong>sans vitre</strong> / <strong>Option Toile</strong>).
+                                </div>
+
+                                <div class="preview-row">
+                                    <div class="preview-stage">
+                                        <div id="frame-preview-box" class="frame-box" style="width:68px; height:48px;">
+                                            <span id="frame-preview-text">0×0</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="preview-info-title">Aperçu proportionnel</div>
+                                        <div id="frame-preview-desc" class="preview-info-desc">Saisissez les cotes pour visualiser le format.</div>
+                                        <div id="frame-preview-badges" class="preview-badges"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Indice Baguette (Visible pour Admin et Vendeur) -->
+                            <div id="indice-section">
+                                <div class="field-label-row">
+                                    <label for="input-indice" class="field-label" style="margin:0;">
+                                        Indice de la baguette *
+                                        <span id="indice-auto-source" class="badge-auto hidden"></span>
+                                    </label>
+                                    <div class="unit-switch">
+                                        <button type="button" id="btn-unit-cm" onclick="setIndiceUnit('cm')" class="unit-switch-btn active">Direct (cm)</button>
+                                        <button type="button" id="btn-unit-m" onclick="setIndiceUnit('m')" class="unit-switch-btn">Au mètre (m)</button>
+                                    </div>
+                                </div>
+                                <div class="indice-input-wrap">
+                                    <input type="number" inputmode="decimal" id="input-indice" placeholder="Ex: 300" min="0" step="any" oninput="calculate(false)" class="indice-input">
+                                    <span id="indice-unit-label" class="indice-badge-unit">Ar / cm</span>
+                                </div>
+                            </div>
+
+                            <!-- Options & Finitions -->
+                            <div style="display:flex; flex-direction:column; gap:10px;">
+                                <span class="field-label" style="margin:0;">Options &amp; Finitions</span>
+
+                                <!-- Option Vitre (Avec / Sans) -->
+                                <label for="check-vitre" class="option-box" id="option-box-vitre">
+                                    <div class="option-left">
+                                        <div class="option-icon icon-slate">
+                                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                                <line x1="7" y1="17" x2="17" y2="7"></line>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <div class="option-title">Inclure la Vitre (Avec vitre)</div>
+                                            <div class="option-desc" id="desc-vitre-option">Protection vitrée standard</div>
+                                        </div>
+                                    </div>
+                                    <span class="switch">
+                                        <input type="checkbox" id="check-vitre" checked onchange="calculate(false)">
+                                        <span class="slider"></span>
+                                    </span>
+                                </label>
+
+                                <!-- Option Toile -->
+                                <label for="check-toile" class="option-box">
+                                    <div class="option-left">
+                                        <div class="option-icon icon-amber">
+                                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                                <polyline points="21 15 16 10 5 21"></polyline>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <div class="option-title">Option Toile (Sans vitre)</div>
+                                            <div class="option-desc">Châssis / toile tendue sans vitre</div>
+                                        </div>
+                                    </div>
+                                    <span class="switch">
+                                        <input type="checkbox" id="check-toile" onchange="calculate(false)">
+                                        <span class="slider"></span>
+                                    </span>
+                                </label>
+
+                                <!-- Option Isorel -->
+                                <label for="check-isorel" class="option-box">
+                                    <div class="option-left">
+                                        <div class="option-icon icon-slate">
+                                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                                <polyline points="2 17 12 22 22 17"></polyline>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <div class="option-title">Inclure Isorel (Fond)</div>
+                                            <div class="option-desc">Fond protecteur arrière du cadre</div>
+                                        </div>
+                                    </div>
+                                    <span class="switch">
+                                        <input type="checkbox" id="check-isorel" checked onchange="calculate(false)">
+                                        <span class="slider"></span>
+                                    </span>
+                                </label>
+
+                                <!-- Option Marie-Louise -->
+                                <label for="check-marie-louise" class="option-box">
+                                    <div class="option-left">
+                                        <div class="option-icon icon-amber">
+                                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                                <rect x="7" y="7" width="10" height="10" rx="1"></rect>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <div class="option-title">Option Marie-Louise</div>
+                                            <div class="option-desc">Passe-partout intérieur décoratif</div>
+                                        </div>
+                                    </div>
+                                    <span class="switch">
+                                        <input type="checkbox" id="check-marie-louise" onchange="calculate(false)">
+                                        <span class="slider"></span>
+                                    </span>
+                                </label>
+
+                                <!-- Option Frais de livraison (Automatique si format > 60x90 cm) -->
+                                <label for="check-livraison" class="option-box">
+                                    <div class="option-left">
+                                        <div class="option-icon icon-emerald">
+                                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <rect x="1" y="3" width="15" height="13"></rect>
+                                                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                                                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                                                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <div class="option-title">Frais de livraison (Automatique &gt; 60×90 cm)</div>
+                                            <div class="option-desc" id="desc-livraison-option">+45 000 Ar appliqués automatiquement si format &gt; 60×90 cm</div>
+                                        </div>
+                                    </div>
+                                    <span class="switch">
+                                        <input type="checkbox" id="check-livraison" checked onchange="calculate(false)">
+                                        <span class="slider"></span>
+                                    </span>
+                                </label>
+
+                                <!-- Palier Grand Format (Admin uniquement) -->
+                                <div id="format-override-box" class="select-panel admin-only hidden">
+                                    <div>
+                                        <div class="option-title" style="font-size:12px;">Palier Grand Format</div>
+                                        <div class="option-desc">Détection automatique (&gt;60×90 / &gt;100×130)</div>
+                                    </div>
+                                    <select id="select-format-override" onchange="calculate(false)" class="select-control" style="max-width:220px;">
+                                        <option value="auto">Automatique (selon dimensions)</option>
+                                        <option value="none">Aucun supplément (0 Ar)</option>
+                                        <option value="tier1">Forcer &gt; 60×90 cm (+25 000 Ar)</option>
+                                        <option value="tier2">Forcer &gt; 100×130 cm (+35 000 Ar)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- BOUTON CALCUL POUR SORTIR LE PRIX FINAL & ENREGISTRER DANS LE JOURNAL ADMIN -->
+                            <div style="padding-top:4px;">
+                                <button type="button" id="btn-trigger-calcul" onclick="triggerCalculAndRecord()" class="btn-primary-amber pressable" style="padding:15px 18px; font-size:15px;">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                        <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                                        <line x1="8" y1="6" x2="16" y2="6"></line>
+                                        <line x1="8" y1="10" x2="16" y2="10"></line>
+                                        <line x1="8" y1="14" x2="12" y2="14"></line>
+                                    </svg>
+                                    <span>CALCUL</span>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- CARTE RÉSULTAT DU PRIX FINAL (AFFICHÉE APRÈS CLIC SUR CALCUL) -->
+                    <section id="result-card-section" class="result-card hidden">
+                        <div class="result-header">
+                            <span class="result-header-title" id="result-header-label">Détail &amp; Prix Final Calculé</span>
+                            <span id="detail-dimensions-badge" class="result-dim-badge">0 × 0 cm</span>
+                        </div>
+
+                        <div class="result-body">
+                            <!-- Lignes détaillées (Visibles par l'Admin ET le Vendeur) -->
+                            <div id="breakdown-rows" style="display:flex; flex-direction:column; gap:10px;">
+                                <div class="breakdown-row">
+                                    <div>
+                                        <span class="breakdown-name">Baguette (Cadre)</span>
+                                        <span id="sub-baguette" class="breakdown-sub">((0 + 0) × 2) × 0</span>
+                                    </div>
+                                    <span id="cost-baguette" class="breakdown-val">0 Ar</span>
+                                </div>
+                                <div class="breakdown-row">
+                                    <div>
+                                        <span class="breakdown-name">Vitre</span>
+                                        <span id="sub-vitre" class="breakdown-sub">0 × 0 × 12</span>
+                                    </div>
+                                    <span id="cost-vitre" class="breakdown-val">0 Ar</span>
+                                </div>
+                                <div class="breakdown-row">
+                                    <div>
+                                        <span class="breakdown-name">Isorel (Fond)</span>
+                                        <span id="sub-isorel" class="breakdown-sub">0 × 0 × 2</span>
+                                    </div>
+                                    <span id="cost-isorel" class="breakdown-val">0 Ar</span>
+                                </div>
+                                <div class="breakdown-row">
+                                    <div>
+                                        <span class="breakdown-name">Marie-Louise</span>
+                                        <span id="sub-ml" class="breakdown-sub">Non sélectionnée</span>
+                                    </div>
+                                    <span id="cost-ml" class="breakdown-val amber">0 Ar</span>
+                                </div>
+                                <div class="breakdown-row">
+                                    <div>
+                                        <span class="breakdown-name">Option Toile (Sans vitre)</span>
+                                        <span id="sub-toile" class="breakdown-sub">Non sélectionnée</span>
+                                    </div>
+                                    <span id="cost-toile" class="breakdown-val amber">0 Ar</span>
+                                </div>
+                                <div class="breakdown-row">
+                                    <div>
+                                        <span class="breakdown-name">Supplément Grand Format</span>
+                                        <span id="sub-format" class="breakdown-sub">Format standard</span>
+                                    </div>
+                                    <span id="cost-format" class="breakdown-val amber">0 Ar</span>
+                                </div>
+                                <div class="breakdown-row">
+                                    <div>
+                                        <span class="breakdown-name">Frais de livraison</span>
+                                        <span id="sub-livraison" class="breakdown-sub">Non sélectionnée</span>
+                                    </div>
+                                    <span id="cost-livraison" class="breakdown-val emerald">0 Ar</span>
+                                </div>
+                            </div>
+
+                            <!-- Totaux Unitaire & Final -->
+                            <div class="totals-row">
+                                <div>
+                                    <span class="total-caption">Prix Fini Unitaire</span>
+                                    <div id="unit-total-price" class="unit-price-val">0 Ar</div>
+                                </div>
+                                <div style="text-align:right;">
+                                    <span id="qty-total-label" class="total-caption">Prix Final (Qté : 1)</span>
+                                    <div id="line-total-price" class="line-price-val">0 Ar</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- BARRE FLOTTANTE MOBILE (BOUTON CALCUL RAPIDE) -->
+        <div id="mobile-live-bar" class="mobile-live-bar no-print">
+            <div>
+                <span class="mobile-live-caption">Prêt à chiffrer</span>
+                <span id="mobile-bar-price" class="mobile-live-price">Appuyez sur CALCUL</span>
+            </div>
+            <button type="button" onclick="triggerCalculAndRecord()" class="mobile-live-btn pressable">CALCUL</button>
+        </div>
+
+        <!-- NAVIGATION MOBILE -->
+        <nav class="mobile-bottom-nav no-print" id="mobile-bottom-nav">
+            <button type="button" id="nav-tab-calc" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="nav-tab-btn active">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                    <line x1="8" y1="6" x2="16" y2="6"></line>
+                    <line x1="8" y1="10" x2="16" y2="10"></line>
+                </svg>
+                <span>Calculateur</span>
+            </button>
+
+            <button type="button" id="nav-tab-admin" onclick="toggleHistoryModal(true)" class="nav-tab-btn admin-only hidden">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                <span>Journal Admin</span>
+            </button>
+        </nav>
+
+        <!-- ==========================================================================
+             MODALE 1 : UTILISATEURS & MOTS DE PASSE (ADMIN UNIQUEMENT)
+             ========================================================================== -->
+        <div id="users-modal" class="modal-backdrop hidden no-print">
+            <div class="modal-box">
+                <div class="modal-head">
+                    <div>
+                        <h3>Utilisateurs &amp; Mots de passe</h3>
+                        <p>Configurez les identifiants et mots de passe de chaque vendeur</p>
+                    </div>
+                    <button type="button" onclick="toggleUsersModal(false)" class="modal-close">✕</button>
+                </div>
+
+                <div class="modal-body">
+                    <!-- Modification mot de passe Admin -->
+                    <form onsubmit="updateAdminPassword(event)" class="bulk-box" style="border-color:#fde68a; background:#fffbeb;">
+                        <strong style="font-size:12px; color:#92400e;">Mot de passe Administrateur (identifiant : admin)</strong>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <input type="text" id="admin-new-password" required minlength="4" placeholder="Nouveau mot de passe Admin" class="input-control" style="padding:8px 10px; background:#fff;">
+                            <button type="submit" class="btn-pdf-download" style="padding:9px 14px; white-space:nowrap;">Modifier Admin</button>
+                        </div>
+                    </form>
+
+                    <!-- Ajouter un compte vendeur -->
+                    <form onsubmit="addSellerAccount(event)" class="add-ref-form">
+                        <div>
+                            <label class="field-label" style="text-transform:none;">Identifiant Vendeur</label>
+                            <input type="text" id="new-seller-username" required autocapitalize="none" placeholder="Ex: vendeur2 ou marie" class="input-control" style="padding:8px 10px;">
+                        </div>
+                        <div>
+                            <label class="field-label" style="text-transform:none;">Mot de passe défini</label>
+                            <input type="text" id="new-seller-password" required minlength="3" placeholder="Ex: 5678" class="input-control" style="padding:8px 10px;">
+                        </div>
+                        <button type="submit" class="btn-whatsapp-send" style="padding:10px 14px;">+ Ajouter</button>
+                    </form>
+
+                    <!-- Liste des utilisateurs -->
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Identifiant</th>
+                                    <th>Rôle</th>
+                                    <th>Mot de passe</th>
+                                    <th style="text-align:right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="modal-foot">
+                    <button type="button" onclick="toggleUsersModal(false)" class="btn-secondary-dark">Fermer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             MODALE 2 : JOURNAL DES CALCULS EFFECTUÉS (ADMIN UNIQUEMENT)
+             ========================================================================== -->
+        <div id="history-modal" class="modal-backdrop hidden no-print">
+            <div class="modal-box">
+                <div class="modal-head">
+                    <div>
+                        <h3>Historique des Calculs Effectués par l'Équipe</h3>
+                        <p>Tous les calculs lancés par les vendeurs et l'administrateur avec leurs détails</p>
+                    </div>
+                    <button type="button" onclick="toggleHistoryModal(false)" class="modal-close">✕</button>
+                </div>
+
+                <div class="modal-body">
+                    <div id="history-list-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+                </div>
+
+                <div class="modal-foot">
+                    <button type="button" onclick="clearQuoteHistory()" class="btn-danger-sm">Vider l'historique</button>
+                    <button type="button" onclick="toggleHistoryModal(false)" class="btn-secondary-dark">Fermer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             MODALE 3 : CATALOGUE DES RÉFÉRENCES (ADMIN UNIQUEMENT)
+             ========================================================================== -->
+        <div id="catalog-modal" class="modal-backdrop hidden no-print">
+            <div class="modal-box">
+                <div class="modal-head">
+                    <div>
+                        <h3>Catalogue Réf. &amp; Indices (<span id="modal-catalog-count">119</span>)</h3>
+                        <p>Accès réservé à l'Administrateur (chiffré localement)</p>
+                    </div>
+                    <button type="button" onclick="toggleCatalogModal(false)" class="modal-close">✕</button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="bulk-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <strong style="font-size:12px;">Import rapide (REF INDICE)</strong>
+                            <span style="font-size:11px; color:#64748b;">Ex: 314 300</span>
+                        </div>
+                        <textarea id="bulk-paste-input" rows="3" placeholder="314 300&#10;OXY GOLD 1000" class="bulk-textarea"></textarea>
+                        <div style="display:flex; justify-content:flex-end;">
+                            <button type="button" onclick="importBulkText()" class="btn-secondary-dark">Importer ces lignes</button>
+                        </div>
+                    </div>
+
+                    <form onsubmit="addSingleCatalogItem(event)" class="add-ref-form">
+                        <div>
+                            <label class="field-label" style="text-transform:none;">Référence</label>
+                            <input type="text" id="new-cat-ref" required placeholder="Ex: 314-QM" class="input-control" style="padding:8px 10px;">
+                        </div>
+                        <div>
+                            <label class="field-label" style="text-transform:none;">Indice (Ar)</label>
+                            <input type="number" inputmode="decimal" id="new-cat-indice" required min="1" step="any" placeholder="300" class="input-control" style="padding:8px 10px;">
+                        </div>
+                        <button type="submit" class="btn-whatsapp-send" style="padding:10px 14px;">+ Ajouter</button>
+                    </form>
+
+                    <div class="catalog-tools">
+                        <input type="text" id="catalog-search-input" oninput="renderCatalogTable()" placeholder="Rechercher une réf..." class="catalog-search">
+                        <button type="button" onclick="resetOfficialCatalog()" class="tool-chip chip-emerald">119 Réf. officielles</button>
+                        <button type="button" onclick="exportBackupJson()" class="tool-chip chip-slate">Sauvegarder</button>
+                        <label class="tool-chip chip-amber" style="cursor:pointer;">
+                            Restaurer
+                            <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Réf. Baguette</th>
+                                    <th>Indice (Ar)</th>
+                                    <th style="text-align:right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="catalog-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="modal-foot">
+                    <button type="button" onclick="toggleCatalogModal(false)" class="btn-secondary-dark">Fermer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             MODALE 4 : TARIFS & COEFFICIENTS (ADMIN UNIQUEMENT)
+             ========================================================================== -->
+        <div id="settings-modal" class="modal-backdrop hidden no-print">
+            <div class="modal-box sm">
+                <div class="modal-head">
+                    <div>
+                        <h3>Tarifs &amp; Coefficients</h3>
+                        <p>Accès réservé à l'Administrateur</p>
+                    </div>
+                    <button type="button" onclick="toggleSettingsModal(false)" class="modal-close">✕</button>
+                </div>
+
+                <form onsubmit="saveSettings(event)" class="modal-body">
+                    <div class="dim-inputs-grid" style="grid-template-columns: repeat(3, 1fr);">
+                        <div>
+                            <label class="field-label" style="text-transform:none;">Coeff. Vitre</label>
+                            <input type="number" inputmode="decimal" id="set-vitre-coef" required min="0" step="any" class="input-control">
+                        </div>
+                        <div>
+                            <label class="field-label" style="text-transform:none;">Coeff. Isorel</label>
+                            <input type="number" inputmode="decimal" id="set-isorel-coef" required min="0" step="any" class="input-control">
+                        </div>
+                        <div>
+                            <label class="field-label" style="text-transform:none;">Coeff. Marie-Louise</label>
+                            <input type="number" inputmode="decimal" id="set-ml-coef" required min="0" step="any" class="input-control">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="field-label" style="text-transform:none;">Supplément Grand Format &gt; 60×90 cm (Ar)</label>
+                        <input type="number" inputmode="numeric" id="set-sup1" required min="0" step="100" class="input-control">
+                    </div>
+
+                    <div>
+                        <label class="field-label" style="text-transform:none;">Supplément Grand Format &gt; 100×130 cm (Ar)</label>
+                        <input type="number" inputmode="numeric" id="set-sup2" required min="0" step="100" class="input-control">
+                    </div>
+
+                    <div>
+                        <label class="field-label" style="text-transform:none;">Option Toile sans vitre (Ar)</label>
+                        <input type="number" inputmode="numeric" id="set-toile" required min="0" step="100" class="input-control">
+                    </div>
+
+                    <div>
+                        <label class="field-label" style="text-transform:none;">Frais de livraison format &gt; 60×90 cm (Ar)</label>
+                        <input type="number" inputmode="numeric" id="set-livraison" required min="0" step="100" class="input-control">
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid #e2e8f0;">
+                        <button type="button" onclick="resetDefaultSettings()" class="link-btn" style="color:#64748b;">Valeurs par défaut</button>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" onclick="toggleSettingsModal(false)" class="btn-secondary-light">Annuler</button>
+                            <button type="submit" class="btn-whatsapp-send" style="padding:10px 14px;">Enregistrer</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ==========================================================================
+           CHIFFREMENT LOCAL & SYNCHRONISATION CLOUD MULTI-APPAREILS (SANS COMPTE)
+           ========================================================================== */
+        const CIPHER_SECRET          = 'CPD_ARKADIA_BOX02_SECURE_KEY_2025';
+        const CLOUD_BUCKET_ID        = 'cpd_arkadia_box02_sync_2026_v2';
+        const CLOUD_API_URL          = `https://kvdb.io/A9x7Pq2Lm8Vn4Rt6Yw1Zc/${CLOUD_BUCKET_ID}`;
+        const STORAGE_KEY_USERS      = 'cpd_web_users_v1';
+        const STORAGE_KEY_SETTINGS   = 'cpd_web_settings_v1';
+        const STORAGE_KEY_CATALOG    = 'cpd_web_catalog_v2';
+        const STORAGE_KEY_HISTORY    = 'cpd_web_history_v1';
+        const STORAGE_KEY_UPDATED_AT = 'cpd_web_updated_at_v2';
+        const SESSION_USER_KEY       = 'cpd_web_active_session';
+
+        const DEFAULT_USERS = [
+            { username: 'admin', password: 'admin1234', role: 'admin' },
+            { username: 'vendeur1', password: '1234', role: 'seller' },
+            { username: 'dmt', password: '0000', role: 'seller' },
+            { username: 'charifou city', password: '0000', role: 'seller' },
+            { username: 'charifou water', password: '0000', role: 'seller' },
+            { username: 'photo service', password: '0000', role: 'seller' },
+            { username: 'fujifilm', password: '0000', role: 'seller' }
+        ];
+
+        const DEFAULT_SETTINGS = {
+            vitreCoef: 12,
+            isorelCoef: 2,
+            marieLouiseCoef: 6,
+            sup1Price: 25000,
+            sup2Price: 35000,
+            toilePrice: 20000,
+            livraisonLargePrice: 45000
+        };
+
+        const OFFICIAL_CATALOG = [
+            { ref: '131', indice: 100 }, { ref: '20', indice: 100 }, { ref: '315', indice: 100 },
+            { ref: 'DEC', indice: 100 }, { ref: '17', indice: 100 }, { ref: '318', indice: 100 },
+            { ref: 'LOTUS WHITE', indice: 100 }, { ref: '3890-BLACK', indice: 100 }, { ref: '22 /23 /24', indice: 100 },
+            { ref: '252', indice: 160 }, { ref: 'LOTUS BLA', indice: 160 }, { ref: '5Q / 5C', indice: 160 },
+            { ref: '3690', indice: 160 }, { ref: '5070', indice: 160 }, { ref: '21', indice: 160 },
+            { ref: '7-BL / 7-WH', indice: 160 }, { ref: '26-243', indice: 160 }, { ref: '28', indice: 160 },
+            { ref: '3270-GOLD', indice: 160 }, { ref: '224 / 226', indice: 160 }, { ref: 'BEECH', indice: 160 },
+            { ref: '212 / 213', indice: 160 }, { ref: '533', indice: 200 }, { ref: '555', indice: 200 },
+            { ref: '56-543', indice: 200 }, { ref: '532', indice: 200 }, { ref: '29', indice: 200 },
+            { ref: '2602-B', indice: 200 }, { ref: '8-66', indice: 200 }, { ref: '314', indice: 200 },
+            { ref: 'CHIC', indice: 200 }, { ref: 'RITZ', indice: 200 }, { ref: 'GLITZ', indice: 200 },
+            { ref: '211S', indice: 200 }, { ref: '610', indice: 200 }, { ref: '152', indice: 200 },
+            { ref: '30-0K', indice: 200 }, { ref: '41', indice: 200 }, { ref: '35 / 38', indice: 200 },
+            { ref: '374', indice: 200 }, { ref: '0- / 43-22', indice: 200 }, { ref: '1B / CURVY', indice: 200 },
+            { ref: 'CHER', indice: 200 }, { ref: '53 -BLACk', indice: 200 }, { ref: '3300', indice: 200 },
+            { ref: 'Ref 42-45', indice: 240 }, { ref: 'ZEAL', indice: 240 }, { ref: 'DIV', indice: 240 },
+            { ref: 'EMP', indice: 240 }, { ref: 'PRISM', indice: 240 }, { ref: 'PRIM', indice: 240 },
+            { ref: 'JULIET', indice: 240 }, { ref: 'X7', indice: 240 }, { ref: '198', indice: 240 },
+            { ref: 'XYL-BL', indice: 240 }, { ref: '421', indice: 240 }, { ref: '45-0R', indice: 240 },
+            { ref: 'X32', indice: 240 }, { ref: 'A-', indice: 275 }, { ref: '63-391', indice: 275 },
+            { ref: '41-244', indice: 275 }, { ref: '402-HD', indice: 275 }, { ref: 'Ref 30', indice: 275 },
+            { ref: 'K51', indice: 310 }, { ref: 'GLOBE', indice: 310 }, { ref: 'Ref 43', indice: 310 },
+            { ref: 'VISION', indice: 310 }, { ref: '40-(37/25/29)', indice: 310 }, { ref: 'T36', indice: 310 },
+            { ref: '11380', indice: 310 }, { ref: 'GILDE', indice: 310 }, { ref: 'Ref 42', indice: 310 },
+            { ref: 'EDGE', indice: 350 }, { ref: 'ZESTE', indice: 350 }, { ref: 'OAK', indice: 350 },
+            { ref: 'EIFFEL', indice: 350 }, { ref: 'PALLA BLACK', indice: 350 }, { ref: 'BLOOM', indice: 350 },
+            { ref: '10A-09', indice: 370 }, { ref: 'GLAMOUR', indice: 370 }, { ref: '3260-BLACK', indice: 370 },
+            { ref: 'FERN', indice: 370 }, { ref: 'AS-27', indice: 370 }, { ref: '9S-28', indice: 370 },
+            { ref: 'SHINE GOLD', indice: 370 }, { ref: 'Ref 49', indice: 370 }, { ref: 'VIRTUO', indice: 370 },
+            { ref: '241', indice: 370 }, { ref: '00-371', indice: 370 }, { ref: 'BELLA', indice: 370 },
+            { ref: 'VEL', indice: 370 }, { ref: '48', indice: 450 }, { ref: 'B7', indice: 450 },
+            { ref: '69', indice: 450 }, { ref: 'Ref 59', indice: 450 }, { ref: 'Ref X80', indice: 500 },
+            { ref: 'PRECISE', indice: 500 }, { ref: '76', indice: 500 }, { ref: '2A-(18/17)', indice: 500 },
+            { ref: '6A / 6-268', indice: 500 }, { ref: 'ELEGANT', indice: 500 }, { ref: 'PICASSO', indice: 500 },
+            { ref: '3370-2', indice: 500 }, { ref: 'VENUS', indice: 500 }, { ref: 'SUPERIOR', indice: 500 },
+            { ref: '80-A1', indice: 550 }, { ref: '78-8A', indice: 600 }, { ref: 'X8-5A', indice: 600 },
+            { ref: '81-2X', indice: 600 }, { ref: '83-4L', indice: 600 }, { ref: 'VIST', indice: 600 },
+            { ref: 'TIMBER', indice: 600 }, { ref: 'CORAL', indice: 600 }, { ref: 'SPECIAL', indice: 600 },
+            { ref: '392-SIL', indice: 600 }, { ref: 'HERITAGE', indice: 600 }, { ref: 'ESPRIT', indice: 600 },
+            { ref: 'ZENITH', indice: 600 }, { ref: '90-2X', indice: 600 }
+        ];
+
+        let currentUser = null;
+        let usersList = [];
+        let settings = { ...DEFAULT_SETTINGS };
+        let baguetteCatalog = [];
+        let quoteHistory = [];
+        let indiceUnit = 'cm';
+        let lastCalculation = null;
+        let hasCalculatedOnce = false;
+        let lastCloudTimestamp = 0;
+        let isCloudSyncing = false;
+
+        function setSyncBadge(state, label) {
+            const el = document.getElementById('cloud-sync-indicator');
+            if (!el) return;
+            el.textContent = label;
+            if (state === 'ok') el.style.color = '#6ee7b7';
+            else if (state === 'sync') el.style.color = '#fbbf24';
+            else el.style.color = '#fda4af';
+        }
+
+        async function pushCloudState(silent = true) {
+            if (isCloudSyncing) return;
+            isCloudSyncing = true;
+            setSyncBadge('sync', '↻ Synchro...');
+            try {
+                lastCloudTimestamp = Date.now();
+                localStorage.setItem(STORAGE_KEY_UPDATED_AT, String(lastCloudTimestamp));
+                const encryptedBundle = encryptPayload({
+                    updatedAt: lastCloudTimestamp,
+                    usersList,
+                    settings,
+                    baguetteCatalog,
+                    quoteHistory
+                });
+                const res = await fetch(CLOUD_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: encryptedBundle
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                setSyncBadge('ok', '● Synchronisé');
+                if (!silent) showToast('Données synchronisées sur tous vos appareils !');
+            } catch (e) {
+                setSyncBadge('err', '● Hors-ligne');
+                if (!silent) showToast('Synchronisation impossible (vérifiez internet).', 'error');
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
+        async function pullCloudState(forceApply = false) {
+            try {
+                const res = await fetch(`${CLOUD_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
+                if (res.status === 404) {
+                    // Première initialisation sur le cloud avec les données actuelles
+                    await pushCloudState(true);
+                    return;
+                }
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const cipherText = await res.text();
+                const remote = decryptPayload(cipherText);
+                if (!remote || typeof remote !== 'object') return;
+
+                const remoteTs = Number(remote.updatedAt || 0);
+                if (forceApply || remoteTs > lastCloudTimestamp) {
+                    lastCloudTimestamp = remoteTs;
+                    localStorage.setItem(STORAGE_KEY_UPDATED_AT, String(lastCloudTimestamp));
+
+                    if (Array.isArray(remote.usersList) && remote.usersList.length > 0) {
+                        usersList = remote.usersList;
+                        saveSecure(STORAGE_KEY_USERS, usersList);
+                    }
+                    if (remote.settings) {
+                        settings = { ...DEFAULT_SETTINGS, ...remote.settings };
+                        saveSecure(STORAGE_KEY_SETTINGS, settings);
+                    }
+                    if (Array.isArray(remote.baguetteCatalog) && remote.baguetteCatalog.length > 0) {
+                        baguetteCatalog = remote.baguetteCatalog;
+                        saveSecure(STORAGE_KEY_CATALOG, baguetteCatalog);
+                    }
+                    if (Array.isArray(remote.quoteHistory)) {
+                        // Fusion sans doublons de l'historique des calculs
+                        const mergedMap = new Map();
+                        [...remote.quoteHistory, ...quoteHistory].forEach(item => {
+                            if (item && item.id) mergedMap.set(item.id, item);
+                        });
+                        quoteHistory = Array.from(mergedMap.values()).sort((a, b) => b.id - a.id);
+                        saveSecure(STORAGE_KEY_HISTORY, quoteHistory);
+                    }
+
+                    if (currentUser) {
+                        updateSettingsUI();
+                        updateCatalogBadges();
+                        updateHistoryBadges();
+                        renderUsersTable();
+                        renderCatalogTable();
+                        renderHistoryList();
+                        calculate(false);
+                    }
+                }
+                setSyncBadge('ok', '● Synchronisé');
+            } catch (e) {
+                setSyncBadge('err', '● Hors-ligne');
+            }
+        }
+
+        async function syncCloudNow(manual = false) {
+            setSyncBadge('sync', '↻ Synchro...');
+            await pullCloudState(manual);
+            if (manual) showToast('Mise à jour depuis le serveur terminée.');
+        }
+
+        function encryptPayload(obj) {
+            try {
+                const json = JSON.stringify(obj);
+                const utf8Bytes = new TextEncoder().encode(json);
+                const keyBytes = new TextEncoder().encode(CIPHER_SECRET);
+                const out = new Uint8Array(utf8Bytes.length);
+                for (let i = 0; i < utf8Bytes.length; i++) {
+                    out[i] = utf8Bytes[i] ^ keyBytes[i % keyBytes.length];
+                }
+                let bin = '';
+                for (let i = 0; i < out.length; i++) bin += String.fromCharCode(out[i]);
+                return btoa(bin);
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function decryptPayload(cipherText) {
+            try {
+                if (!cipherText) return null;
+                const bin = atob(cipherText);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                const keyBytes = new TextEncoder().encode(CIPHER_SECRET);
+                const out = new Uint8Array(bytes.length);
+                for (let i = 0; i < bytes.length; i++) {
+                    out[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+                }
+                const json = new TextDecoder().decode(out);
+                return JSON.parse(json);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveSecure(key, data) {
+            try {
+                localStorage.setItem(key, encryptPayload(data));
+            } catch (e) {}
+        }
+
+        function loadSecure(key) {
+            try {
+                return decryptPayload(localStorage.getItem(key));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function formatAr(amount) {
+            const val = Math.round(amount || 0);
+            return val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ar';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `toast-item toast-${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 250);
+            }, 3400);
+        }
+
+        /* ==========================================================================
+           AUTHENTIFICATION & DROITS ADMIN / VENDEUR
+           ========================================================================== */
+        function bootstrapData() {
+            lastCloudTimestamp = Number(localStorage.getItem(STORAGE_KEY_UPDATED_AT) || 0);
+
+            const savedUsers = loadSecure(STORAGE_KEY_USERS);
+            usersList = Array.isArray(savedUsers) && savedUsers.length > 0
+                ? savedUsers
+                : DEFAULT_USERS.map(u => ({ ...u }));
+
+            // Garantit que tous les vendeurs par défaut (DMT, CHARIFOU CITY, etc.) existent
+            DEFAULT_USERS.forEach(defUser => {
+                if (!usersList.some(u => u.username.toLowerCase() === defUser.username.toLowerCase())) {
+                    usersList.push({ ...defUser });
+                }
+            });
+            saveSecure(STORAGE_KEY_USERS, usersList);
+
+            const savedSettings = loadSecure(STORAGE_KEY_SETTINGS);
+            settings = savedSettings ? { ...DEFAULT_SETTINGS, ...savedSettings } : { ...DEFAULT_SETTINGS };
+            saveSecure(STORAGE_KEY_SETTINGS, settings);
+
+            const savedCatalog = loadSecure(STORAGE_KEY_CATALOG);
+            baguetteCatalog = Array.isArray(savedCatalog) && savedCatalog.length > 0
+                ? savedCatalog
+                : OFFICIAL_CATALOG.map(x => ({ ...x }));
+            saveSecure(STORAGE_KEY_CATALOG, baguetteCatalog);
+
+            const savedHistory = loadSecure(STORAGE_KEY_HISTORY);
+            quoteHistory = Array.isArray(savedHistory) ? savedHistory : [];
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const uname = document.getElementById('login-username').value.trim().toLowerCase();
+            const pwd = document.getElementById('login-password').value;
+            const errBox = document.getElementById('login-error-box');
+
+            // Récupère d'abord les derniers mots de passe créés par l'Admin depuis le serveur
+            await pullCloudState(false);
+
+            const matched = usersList.find(u => u.username.toLowerCase() === uname && u.password === pwd);
+            if (!matched) {
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            errBox.classList.add('hidden');
+            currentUser = { username: matched.username, role: matched.role };
+            sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser));
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-password').type = 'password';
+            document.getElementById('eye-icon-show').classList.remove('hidden');
+            document.getElementById('eye-icon-hide').classList.add('hidden');
+            activateWorkspace();
+        }
+
+        function toggleLoginPasswordVisibility() {
+            const pwdInput = document.getElementById('login-password');
+            const eyeShow = document.getElementById('eye-icon-show');
+            const eyeHide = document.getElementById('eye-icon-hide');
+            const isHidden = pwdInput.type === 'password';
+            pwdInput.type = isHidden ? 'text' : 'password';
+            eyeShow.classList.toggle('hidden', isHidden);
+            eyeHide.classList.toggle('hidden', !isHidden);
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            sessionStorage.removeItem(SESSION_USER_KEY);
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('app-shell').style.display = 'none';
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        function activateWorkspace() {
+            const isAdmin = currentUser && currentUser.role === 'admin';
+            document.getElementById('login-screen').classList.add('hidden');
+            const shell = document.getElementById('app-shell');
+            shell.classList.remove('hidden');
+            shell.style.display = 'flex';
+
+            const badge = document.getElementById('header-user-badge');
+            badge.textContent = isAdmin ? `${currentUser.username} (Admin)` : `${currentUser.username} (Vendeur)`;
+            badge.className = isAdmin ? 'role-pill role-admin' : 'role-pill role-seller';
+
+            document.querySelectorAll('.admin-only').forEach(el => {
+                if (isAdmin) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+
+            const mobileNav = document.getElementById('mobile-bottom-nav');
+            mobileNav.classList.toggle('admin-grid', isAdmin);
+
+            hasCalculatedOnce = false;
+            document.getElementById('result-card-section').classList.add('hidden');
+            document.getElementById('mobile-bar-price').textContent = 'Appuyez sur CALCUL';
+
+            updateSettingsUI();
+            updateCatalogBadges();
+            updateHistoryBadges();
+            renderUsersTable();
+            renderCatalogTable();
+            renderHistoryList();
+            calculate(false);
+        }
+
+        /* ==========================================================================
+           GESTION ADMIN : UTILISATEURS & MOTS DE PASSE
+           ========================================================================== */
+        function toggleUsersModal(show) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const modal = document.getElementById('users-modal');
+            if (show) {
+                renderUsersTable();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function saveAdminEmailConfig(e) {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const val = document.getElementById('input-admin-email').value.trim();
+            adminNotifyEmail = val;
+            saveSecure(STORAGE_KEY_ADMIN_MAIL, adminNotifyEmail);
+            updateSettingsUI();
+            showToast(`E-mail Admin enregistré : ${adminNotifyEmail}`);
+        }
+
+        function updateAdminPassword(e) {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const newPwd = document.getElementById('admin-new-password').value.trim();
+            if (newPwd.length < 4) return;
+            const adminAcc = usersList.find(u => u.role === 'admin');
+            if (adminAcc) adminAcc.password = newPwd;
+            saveSecure(STORAGE_KEY_USERS, usersList);
+            document.getElementById('admin-new-password').value = '';
+            renderUsersTable();
+            pushCloudState(true);
+            showToast('Mot de passe Administrateur mis à jour et synchronisé.');
+        }
+
+        function addSellerAccount(e) {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const uInput = document.getElementById('new-seller-username');
+            const pInput = document.getElementById('new-seller-password');
+            const username = uInput.value.trim().toLowerCase();
+            const password = pInput.value.trim();
+            if (!username || !password) return;
+
+            const existing = usersList.find(u => u.username.toLowerCase() === username);
+            if (existing) {
+                existing.password = password;
+                showToast(`Mot de passe mis à jour pour "${username}".`);
+            } else {
+                usersList.push({ username, password, role: 'seller' });
+                showToast(`Compte vendeur "${username}" créé.`);
+            }
+            saveSecure(STORAGE_KEY_USERS, usersList);
+            uInput.value = '';
+            pInput.value = '';
+            renderUsersTable();
+            pushCloudState(true);
+        }
+
+        function deleteUserAccount(username) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            if (username === 'admin') return;
+            usersList = usersList.filter(u => u.username !== username);
+            saveSecure(STORAGE_KEY_USERS, usersList);
+            renderUsersTable();
+            pushCloudState(true);
+            showToast(`Compte "${username}" supprimé.`, 'info');
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('users-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = usersList.map(u => `
+                <tr>
+                    <td style="font-weight:800; color:#0f172a;">${escapeHtml(u.username)}</td>
+                    <td>${u.role === 'admin' ? '<span class="role-pill role-admin">Admin</span>' : '<span class="role-pill role-seller">Vendeur</span>'}</td>
+                    <td><code style="background:#f1f5f9; padding:2px 6px; border-radius:4px;">${escapeHtml(u.password)}</code></td>
+                    <td style="text-align:right;">
+                        ${u.role === 'admin'
+                            ? '<span style="color:#94a3b8; font-size:11px;">Protégé</span>'
+                            : `<button type="button" onclick="deleteUserAccount('${escapeHtml(u.username)}')" style="color:#e11d48; font-weight:700;">Supprimer</button>`}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        /* ==========================================================================
+           ACTION BOUTON "CALCUL" : AFFICHAGE DU PRIX FINAL & ARCHIVAGE JOURNAL ADMIN
+           ========================================================================== */
+        function triggerCalculAndRecord() {
+            calculate(false);
+
+            if (!lastCalculation || lastCalculation.L_cm <= 0 || lastCalculation.l_cm <= 0) {
+                showToast('Veuillez saisir la Longueur et la Largeur.', 'error');
+                return;
+            }
+            if (lastCalculation.indice <= 0) {
+                showToast('Veuillez sélectionner une Réf. Baguette valide.', 'error');
+                return;
+            }
+            if (lastCalculation.isIncompatibleFormatIndice) {
+                showToast('Format > 40×50 cm avec vitre impossible pour un indice < 200. Choisissez un indice ≥ 200 ou un cadre sans vitre.', 'error');
+                return;
+            }
+
+            const now = new Date();
+            const calcNum = `CALC-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+            const dateStr = `${now.toLocaleDateString('fr-FR')} à ${now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+            const sellerName = currentUser ? currentUser.username : 'Inconnu';
+            const refRaw = document.getElementById('input-ref').value.trim() || 'Cadre sur mesure';
+
+            const item = lastCalculation;
+            const opts = [
+                item.isToile ? 'Option Toile (Sans vitre)' : (item.includeVitre ? 'Avec vitre' : 'Sans vitre'),
+                item.includeIsorel ? 'Isorel' : 'Sans isorel'
+            ];
+            if (item.includeMarieLouise) opts.push('Marie-Louise');
+            if (item.tier === 'tier1') opts.push('Grand format >60×90');
+            if (item.tier === 'tier2') opts.push('Grand format >100×130');
+            if (item.hasLivraison) opts.push(`Livraison (${formatAr(item.costLivraison)})`);
+
+            const detailLine = `${refRaw} (Indice ${item.indice}) — ${item.L_cm}×${item.l_cm} cm | Qté : ${item.qty} × ${formatAr(item.unitPrice)} = ${formatAr(item.totalPrice)} [${opts.join(', ')}]`;
+            const breakdownLine = `Baguette : ${formatAr(item.costBaguette)} | Vitre : ${formatAr(item.costVitre)} | Isorel : ${formatAr(item.costIsorel)} | Marie-Louise : ${formatAr(item.costMarieLouise)} | Toile : ${formatAr(item.costToile)} | Grand Format : ${formatAr(item.costFormat)} | Livraison : ${formatAr(item.costLivraison)}`;
+            const record = {
+                id: Date.now(),
+                quoteNum: calcNum,
+                dateStr,
+                sellerName,
+                clientName: `Ref. ${refRaw} (Indice ${item.indice}) — ${item.L_cm}×${item.l_cm} cm`,
+                clientPhone: `Qté : ${item.qty}`,
+                subtotal: item.totalPrice,
+                discountAmount: 0,
+                grandTotal: item.totalPrice,
+                itemsSummary: [detailLine, breakdownLine]
+            };
+
+            hasCalculatedOnce = true;
+            const resultSection = document.getElementById('result-card-section');
+            resultSection.classList.remove('hidden');
+            document.getElementById('mobile-bar-price').textContent = formatAr(item.totalPrice);
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            quoteHistory.unshift(record);
+            saveSecure(STORAGE_KEY_HISTORY, quoteHistory);
+            updateHistoryBadges();
+            renderHistoryList();
+            pushCloudState(true);
+            showToast(`Prix final calculé : ${formatAr(item.totalPrice)}`);
+        }
+
+        function toggleHistoryModal(show) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const modal = document.getElementById('history-modal');
+            if (show) {
+                renderHistoryList();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function updateHistoryBadges() {
+            const el = document.getElementById('header-history-count');
+            if (el) el.textContent = quoteHistory.length;
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById('history-list-container');
+            if (!container) return;
+            if (quoteHistory.length === 0) {
+                container.innerHTML = `<div class="empty-quote"><p style="font-size:13px; color:#64748b;">Aucun calcul effectué pour le moment.</p></div>`;
+                return;
+            }
+            container.innerHTML = quoteHistory.map(h => `
+                <div class="history-item">
+                    <div class="history-head">
+                        <div>
+                            <strong style="font-size:13px; color:#0f172a;">${escapeHtml(h.quoteNum)}</strong>
+                            <span style="font-size:11px; color:#64748b; margin-left:6px;">${escapeHtml(h.dateStr)}</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <span class="role-pill role-seller">Utilisateur : ${escapeHtml(h.sellerName)}</span>
+                            <strong style="font-size:14px; color:#b45309;">${formatAr(h.grandTotal)}</strong>
+                        </div>
+                    </div>
+                    <div style="font-size:12px; color:#334155;">
+                        <strong>Cadre :</strong> ${escapeHtml(h.clientName)} • <strong>${escapeHtml(h.clientPhone)}</strong>
+                    </div>
+                    <ul style="padding-left:16px; font-size:11px; color:#475569; display:flex; flex-direction:column; gap:3px;">
+                        ${(h.itemsSummary || []).map(line => `<li>${escapeHtml(line)}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+        }
+
+        function clearQuoteHistory() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            quoteHistory = [];
+            saveSecure(STORAGE_KEY_HISTORY, quoteHistory);
+            updateHistoryBadges();
+            renderHistoryList();
+            pushCloudState(true);
+            showToast('Historique des calculs vidé.', 'info');
+        }
+
+        /* ==========================================================================
+           PARAMÈTRES TARIFS & CATALOGUE (ADMIN UNIQUEMENT)
+           ========================================================================== */
+        function updateSettingsUI() {
+            document.getElementById('badge-vitre').textContent = `L × l × ${settings.vitreCoef}`;
+            document.getElementById('badge-isorel').textContent = `L × l × ${settings.isorelCoef}`;
+            document.getElementById('badge-ml').textContent = `L × l × ${settings.marieLouiseCoef}`;
+
+            const livDesc = document.getElementById('desc-livraison-option');
+            if (livDesc) livDesc.textContent = `+${formatAr(settings.livraisonLargePrice)} automatique si format > 60×90 cm`;
+
+            const opt1 = document.querySelector('#select-format-override option[value="tier1"]');
+            const opt2 = document.querySelector('#select-format-override option[value="tier2"]');
+            if (opt1) opt1.textContent = `Forcer > 60×90 cm (+${formatAr(settings.sup1Price)})`;
+            if (opt2) opt2.textContent = `Forcer > 100×130 cm (+${formatAr(settings.sup2Price)})`;
+        }
+
+        function toggleSettingsModal(show) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const modal = document.getElementById('settings-modal');
+            if (show) {
+                document.getElementById('set-vitre-coef').value = settings.vitreCoef;
+                document.getElementById('set-isorel-coef').value = settings.isorelCoef;
+                document.getElementById('set-ml-coef').value = settings.marieLouiseCoef;
+                document.getElementById('set-sup1').value = settings.sup1Price;
+                document.getElementById('set-sup2').value = settings.sup2Price;
+                document.getElementById('set-toile').value = settings.toilePrice;
+                document.getElementById('set-livraison').value = settings.livraisonLargePrice;
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'admin') return;
+            settings.vitreCoef           = Math.max(0, parseFloat(document.getElementById('set-vitre-coef').value) || 0);
+            settings.isorelCoef          = Math.max(0, parseFloat(document.getElementById('set-isorel-coef').value) || 0);
+            settings.marieLouiseCoef     = Math.max(0, parseFloat(document.getElementById('set-ml-coef').value) || 0);
+            settings.sup1Price           = Math.max(0, parseFloat(document.getElementById('set-sup1').value) || 0);
+            settings.sup2Price           = Math.max(0, parseFloat(document.getElementById('set-sup2').value) || 0);
+            settings.toilePrice          = Math.max(0, parseFloat(document.getElementById('set-toile').value) || 0);
+            settings.livraisonLargePrice = Math.max(0, parseFloat(document.getElementById('set-livraison').value) || 0);
+            saveSecure(STORAGE_KEY_SETTINGS, settings);
+            updateSettingsUI();
+            calculate();
+            toggleSettingsModal(false);
+            pushCloudState(true);
+            showToast('Tarifs mis à jour et synchronisés.');
+        }
+
+        function resetDefaultSettings() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            settings = { ...DEFAULT_SETTINGS };
+            saveSecure(STORAGE_KEY_SETTINGS, settings);
+            toggleSettingsModal(true);
+            updateSettingsUI();
+            calculate();
+            pushCloudState(true);
+            showToast('Tarifs par défaut restaurés.', 'info');
+        }
+
+        /* ==========================================================================
+           LISTE DÉROULANTE RÉF. BAGUETTE & CATALOGUE
+           ========================================================================== */
+        function openRefDropdown() {
+            renderRefDropdown(document.getElementById('input-ref').value);
+            document.getElementById('ref-dropdown-list').classList.remove('hidden');
+        }
+
+        function toggleRefDropdown() {
+            const list = document.getElementById('ref-dropdown-list');
+            if (list.classList.contains('hidden')) openRefDropdown();
+            else list.classList.add('hidden');
+        }
+
+        function renderRefDropdown(filterText = '') {
+            const list = document.getElementById('ref-dropdown-list');
+            const q = filterText.trim().toLowerCase();
+            const matches = baguetteCatalog.filter(item =>
+                item.ref.toLowerCase().includes(q) || String(item.indice).includes(q)
+            );
+
+            if (matches.length === 0) {
+                list.innerHTML = `<div style="padding:12px 14px; font-size:12px; color:#64748b;">Aucune référence trouvée.</div>`;
+                return;
+            }
+
+            list.innerHTML = matches.map(item => `
+                <button type="button" class="dropdown-item" onclick="selectCatalogRef('${escapeHtml(item.ref).replace(/'/g, "\\'")}')">
+                    <span class="dropdown-item-ref">${escapeHtml(item.ref)}</span>
+                    <span class="dropdown-item-ind">Indice : ${item.indice}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectCatalogRef(refName) {
+            document.getElementById('input-ref').value = refName;
+            document.getElementById('ref-dropdown-list').classList.add('hidden');
+            onRefInputChange();
+        }
+
+        function onRefInputChange() {
+            const raw = document.getElementById('input-ref').value;
+            renderRefDropdown(raw);
+
+            const norm = raw.trim().toLowerCase();
+            const matchBadge = document.getElementById('ref-match-badge');
+            const autoSource = document.getElementById('indice-auto-source');
+
+            if (!norm) {
+                matchBadge.classList.add('hidden');
+                autoSource.classList.add('hidden');
+                calculate();
+                return;
+            }
+
+            const found = baguetteCatalog.find(item => item.ref.trim().toLowerCase() === norm);
+            if (found) {
+                document.getElementById('input-indice').value = found.indice;
+                matchBadge.classList.remove('hidden');
+                autoSource.textContent = `Auto (${found.ref})`;
+                autoSource.classList.remove('hidden');
+            } else {
+                matchBadge.classList.add('hidden');
+                autoSource.classList.add('hidden');
+            }
+            calculate();
+        }
+
+        document.addEventListener('click', (e) => {
+            const list = document.getElementById('ref-dropdown-list');
+            const input = document.getElementById('input-ref');
+            if (list && !list.contains(e.target) && e.target !== input && !e.target.closest('.dropdown-arrow-btn')) {
+                list.classList.add('hidden');
+            }
+        });
+
+        function toggleCatalogModal(show) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const modal = document.getElementById('catalog-modal');
+            if (show) {
+                renderCatalogTable();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function saveCatalogToStorage() {
+            saveSecure(STORAGE_KEY_CATALOG, baguetteCatalog);
+            updateCatalogBadges();
+            renderCatalogTable();
+            pushCloudState(true);
+        }
+
+        function updateCatalogBadges() {
+            const n = baguetteCatalog.length;
+            document.getElementById('header-catalog-count').textContent = n;
+            document.getElementById('modal-catalog-count').textContent = n;
+        }
+
+        function upsertCatalogItems(items) {
+            let added = 0, updated = 0;
+            items.forEach(entry => {
+                const ref = String(entry.ref || '').trim();
+                const ind = parseFloat(entry.indice);
+                if (!ref || isNaN(ind) || ind <= 0) return;
+                const idx = baguetteCatalog.findIndex(x => x.ref.toLowerCase() === ref.toLowerCase());
+                if (idx >= 0) {
+                    baguetteCatalog[idx].ref = ref;
+                    baguetteCatalog[idx].indice = ind;
+                    updated++;
+                } else {
+                    baguetteCatalog.push({ ref, indice: ind });
+                    added++;
+                }
+            });
+            saveCatalogToStorage();
+            onRefInputChange();
+            return { added, updated };
+        }
+
+        function addSingleCatalogItem(e) {
+            e.preventDefault();
+            const refEl = document.getElementById('new-cat-ref');
+            const indEl = document.getElementById('new-cat-indice');
+            const ref = refEl.value.trim();
+            const indice = parseFloat(indEl.value);
+            if (!ref || isNaN(indice) || indice <= 0) return;
+            upsertCatalogItems([{ ref, indice }]);
+            refEl.value = '';
+            indEl.value = '';
+            showToast(`Référence "${ref}" enregistrée.`);
+        }
+
+        function updateCatalogItemIndice(index, val) {
+            const parsed = parseFloat(val);
+            if (isNaN(parsed) || parsed <= 0) return;
+            baguetteCatalog[index].indice = parsed;
+            saveCatalogToStorage();
+            onRefInputChange();
+        }
+
+        function deleteCatalogItem(index) {
+            baguetteCatalog.splice(index, 1);
+            saveCatalogToStorage();
+            onRefInputChange();
+        }
+
+        function renderCatalogTable() {
+            const tbody = document.getElementById('catalog-table-body');
+            if (!tbody) return;
+            const search = (document.getElementById('catalog-search-input')?.value || '').trim().toLowerCase();
+            const rows = baguetteCatalog
+                .map((item, idx) => ({ ...item, idx }))
+                .filter(item => item.ref.toLowerCase().includes(search) || String(item.indice).includes(search));
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:18px; color:#64748b;">Aucune référence trouvée.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map(item => `
+                <tr>
+                    <td style="font-weight:700; color:#0f172a;">${escapeHtml(item.ref)}</td>
+                    <td>
+                        <input type="number" inputmode="decimal" value="${item.indice}" min="1" step="any"
+                            onchange="updateCatalogItemIndice(${item.idx}, this.value)"
+                            class="table-ind-input">
+                    </td>
+                    <td style="text-align:right;">
+                        <button type="button" onclick="deleteCatalogItem(${item.idx})" style="color:#e11d48; font-weight:700;">Supprimer</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function importBulkText() {
+            const ta = document.getElementById('bulk-paste-input');
+            const lines = ta.value.split(/\r?\n/);
+            const parsed = [];
+            for (const line of lines) {
+                const cleaned = line.replace(/\u202f|\u00a0/g, '').trim();
+                if (!cleaned) continue;
+                const match = cleaned.match(/^(.+?)[\t;:=|\s]+(\d+(?:[.,]\d+)?)\s*$/);
+                if (match) {
+                    const ref = match[1].trim();
+                    const indice = parseFloat(match[2].replace(',', '.'));
+                    if (ref && !isNaN(indice) && indice > 0) parsed.push({ ref, indice });
+                }
+            }
+            if (parsed.length === 0) {
+                showToast('Format invalide. Exemple : 314 300', 'error');
+                return;
+            }
+            const { added, updated } = upsertCatalogItems(parsed);
+            ta.value = '';
+            showToast(`Import réussi : ${added} ajoutées, ${updated} mises à jour.`);
+        }
+
+        function resetOfficialCatalog() {
+            baguetteCatalog = OFFICIAL_CATALOG.map(x => ({ ...x }));
+            saveCatalogToStorage();
+            onRefInputChange();
+            showToast(`Les ${OFFICIAL_CATALOG.length} références officielles sont chargées.`);
+        }
+
+        function exportBackupJson() {
+            const payload = {
+                app: 'CADRE PHOTO ET DECOR',
+                exportedAt: new Date().toISOString(),
+                settings,
+                catalog: baguetteCatalog,
+                history: quoteHistory
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `sauvegarde_cadres_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importBackupJson(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.settings) {
+                        settings = { ...DEFAULT_SETTINGS, ...data.settings };
+                        saveSecure(STORAGE_KEY_SETTINGS, settings);
+                        updateSettingsUI();
+                    }
+                    if (Array.isArray(data.catalog)) {
+                        upsertCatalogItems(data.catalog);
+                        showToast('Sauvegarde restaurée.');
+                    }
+                    calculate(false);
+                } catch (err) {
+                    showToast('Fichier JSON invalide.', 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /* ==========================================================================
+           MOTEUR DE CALCUL
+           ========================================================================== */
+        function adjustQty(delta) {
+            const el = document.getElementById('input-qty');
+            const cur = parseInt(el.value, 10) || 1;
+            el.value = Math.max(1, cur + delta);
+            calculate(false);
+        }
+
+        function setDimensions(L, l) {
+            document.getElementById('input-longueur').value = L;
+            document.getElementById('input-largeur').value = l;
+            calculate(false);
+        }
+
+        function setIndiceUnit(unit) {
+            indiceUnit = unit;
+            document.getElementById('btn-unit-cm').classList.toggle('active', unit === 'cm');
+            document.getElementById('btn-unit-m').classList.toggle('active', unit === 'm');
+            document.getElementById('indice-unit-label').textContent = unit === 'cm' ? 'Ar / cm' : 'Ar / m';
+            calculate(false);
+        }
+
+        function calculate(revealResult = false) {
+            const L = Math.max(0, parseFloat(document.getElementById('input-longueur').value) || 0);
+            const l = Math.max(0, parseFloat(document.getElementById('input-largeur').value) || 0);
+            const indice = Math.max(0, parseFloat(document.getElementById('input-indice').value) || 0);
+            const qty = Math.max(1, parseInt(document.getElementById('input-qty').value, 10) || 1);
+            const isToile = document.getElementById('check-toile').checked;
+            const vitreCheckbox = document.getElementById('check-vitre');
+            const vitreBox = document.getElementById('option-box-vitre');
+            const vitreDesc = document.getElementById('desc-vitre-option');
+
+            if (isToile) {
+                vitreCheckbox.disabled = true;
+                vitreBox.style.opacity = '0.55';
+                if (vitreDesc) vitreDesc.textContent = 'Désactivée automatiquement (Option Toile)';
+            } else {
+                vitreCheckbox.disabled = false;
+                vitreBox.style.opacity = '1';
+                if (vitreDesc) vitreDesc.textContent = 'Protection vitrée standard';
+            }
+
+            const includeVitre = !isToile && vitreCheckbox.checked;
+            const includeIsorel = document.getElementById('check-isorel').checked;
+            const includeMarieLouise = document.getElementById('check-marie-louise').checked;
+            const formatOverride = document.getElementById('select-format-override').value;
+
+            const perimetre = (L + l) * 2;
+            const surface = L * l;
+
+            const bagMult = indiceUnit === 'm' ? (perimetre / 100) : perimetre;
+            const costBaguette = Math.round(bagMult * indice);
+            const costVitre = includeVitre ? Math.round(surface * settings.vitreCoef) : 0;
+            const costIsorel = includeIsorel ? Math.round(surface * settings.isorelCoef) : 0;
+            const costMarieLouise = includeMarieLouise ? Math.round(surface * settings.marieLouiseCoef) : 0;
+
+            const maxDim = Math.max(L, l);
+            const minDim = Math.min(L, l);
+            const isOver40x50 = (L > 0 && l > 0) && (minDim > 40 || maxDim > 50);
+            const isIncompatibleFormatIndice = isOver40x50 && indice > 0 && indice < 200 && includeVitre;
+
+            const warningBox = document.getElementById('indice-format-warning');
+            if (warningBox) {
+                warningBox.classList.toggle('hidden', !isIncompatibleFormatIndice);
+            }
+
+            let tier = 'none';
+            if (formatOverride === 'auto') {
+                if (L > 0 && l > 0) {
+                    if (minDim > 100 || maxDim > 130) tier = 'tier2';
+                    else if (minDim > 60 || maxDim > 90) tier = 'tier1';
+                }
+            } else {
+                tier = formatOverride;
+            }
+
+            let costFormat = 0;
+            if (tier === 'tier2') costFormat = settings.sup2Price;
+            else if (tier === 'tier1') costFormat = settings.sup1Price;
+
+            const costToile = isToile ? settings.toilePrice : 0;
+
+            const hasLivraison = document.getElementById('check-livraison').checked;
+            const isOver60x90 = (L > 0 && l > 0) && (minDim > 60 || maxDim > 90);
+            const costLivraison = (hasLivraison && isOver60x90) ? settings.livraisonLargePrice : 0;
+
+            const rawUnitPrice = costBaguette + costVitre + costIsorel + costMarieLouise + costFormat + costToile + costLivraison;
+            const unitPrice = Math.ceil(rawUnitPrice / 100) * 100;
+            const totalPrice = Math.ceil((unitPrice * qty) / 100) * 100;
+
+            document.getElementById('display-perimetre').textContent = `${perimetre} cm`;
+            document.getElementById('display-surface').textContent = `${surface.toLocaleString('fr-FR')} cm²`;
+            document.getElementById('detail-dimensions-badge').textContent = `${L} × ${l} cm`;
+
+            const statusBadge = document.getElementById('badge-format-status');
+            if (tier === 'tier2') {
+                statusBadge.textContent = 'Grand Format > 100×130 cm';
+                statusBadge.className = 'status-pill pill-rose';
+            } else if (tier === 'tier1') {
+                statusBadge.textContent = 'Grand Format > 60×90 cm';
+                statusBadge.className = 'status-pill pill-amber';
+            } else {
+                statusBadge.textContent = 'Format Standard';
+                statusBadge.className = 'status-pill pill-neutral';
+            }
+
+            document.getElementById('sub-baguette').textContent = `((${L} + ${l}) × 2) × ${indice}`;
+            document.getElementById('cost-baguette').textContent = formatAr(costBaguette);
+            document.getElementById('sub-vitre').textContent = isToile ? 'Option Toile (Sans vitre)' : (includeVitre ? `${L} × ${l} × ${settings.vitreCoef}` : 'Sans vitre');
+            document.getElementById('cost-vitre').textContent = formatAr(costVitre);
+            document.getElementById('sub-isorel').textContent = includeIsorel ? `${L} × ${l} × ${settings.isorelCoef}` : 'Non inclus';
+            document.getElementById('cost-isorel').textContent = formatAr(costIsorel);
+            document.getElementById('sub-ml').textContent = includeMarieLouise ? `${L} × ${l} × ${settings.marieLouiseCoef}` : 'Non sélectionnée';
+            document.getElementById('cost-ml').textContent = formatAr(costMarieLouise);
+            document.getElementById('sub-format').textContent = tier === 'tier2' ? '> 100×130 cm' : (tier === 'tier1' ? '> 60×90 cm' : 'Standard');
+            document.getElementById('cost-format').textContent = formatAr(costFormat);
+            document.getElementById('sub-toile').textContent = isToile ? 'Appliquée' : 'Non sélectionnée';
+            document.getElementById('cost-toile').textContent = formatAr(costToile);
+            document.getElementById('sub-livraison').textContent = hasLivraison
+                ? (isOver60x90 ? 'Automatique (Format > 60×90 cm)' : 'Format ≤ 60×90 cm (0 Ar)')
+                : 'Désactivée (Retrait boutique)';
+            document.getElementById('cost-livraison').textContent = formatAr(costLivraison);
+
+            document.getElementById('unit-total-price').textContent = formatAr(unitPrice);
+            document.getElementById('qty-total-label').textContent = `Prix Final (Qté : ${qty})`;
+            document.getElementById('line-total-price').textContent = formatAr(totalPrice);
+            if (hasCalculatedOnce || revealResult) {
+                document.getElementById('mobile-bar-price').textContent = formatAr(totalPrice);
+            }
+
+            updateFramePreview(L, l, isToile, includeVitre, includeMarieLouise, tier);
+
+            lastCalculation = {
+                L_cm: L,
+                l_cm: l,
+                indice,
+                qty,
+                isToile,
+                includeVitre,
+                includeIsorel,
+                includeMarieLouise,
+                isIncompatibleFormatIndice,
+                tier,
+                hasLivraison,
+                costBaguette,
+                costVitre,
+                costIsorel,
+                costMarieLouise,
+                costFormat,
+                costToile,
+                costLivraison,
+                unitPrice,
+                totalPrice
+            };
+        }
+
+        function updateFramePreview(L, l, isToile, includeVitre, includeMarieLouise, tier) {
+            const box = document.getElementById('frame-preview-box');
+            const txt = document.getElementById('frame-preview-text');
+            const desc = document.getElementById('frame-preview-desc');
+            const badges = document.getElementById('frame-preview-badges');
+
+            if (L > 0 && l > 0) {
+                const ratio = L / l;
+                let w = 70, h = 50;
+                if (ratio >= 1) {
+                    w = 76;
+                    h = Math.max(22, Math.min(62, Math.round(76 / ratio)));
+                } else {
+                    h = 62;
+                    w = Math.max(22, Math.min(76, Math.round(62 * ratio)));
+                }
+                box.style.width = `${w}px`;
+                box.style.height = `${h}px`;
+                txt.textContent = `${L}×${l}`;
+                desc.textContent = `Format ${L} × ${l} cm • Périmètre ${(L + l) * 2} cm`;
+            } else {
+                box.style.width = '68px';
+                box.style.height = '48px';
+                txt.textContent = '0×0';
+                desc.textContent = 'Saisissez les cotes pour visualiser le format.';
+            }
+
+            box.classList.toggle('toile-mode', isToile);
+            box.classList.toggle('marie-louise-mode', includeMarieLouise);
+            box.style.background = isToile ? 'var(--amber-100)' : (includeVitre ? '#e0f2fe' : '#f8fafc');
+
+            let tags = '';
+            if (isToile) tags += `<span class="status-pill pill-amber">Toile</span>`;
+            else if (!includeVitre) tags += `<span class="status-pill pill-neutral">Sans vitre</span>`;
+            if (includeMarieLouise) tags += `<span class="status-pill pill-amber">Marie-Louise</span>`;
+            if (tier === 'tier1') tags += `<span class="status-pill pill-amber">&gt; 60×90</span>`;
+            if (tier === 'tier2') tags += `<span class="status-pill pill-rose">&gt; 100×130</span>`;
+            badges.innerHTML = tags;
+        }
+
+        function resetForm() {
+            document.getElementById('input-ref').value = '';
+            document.getElementById('input-qty').value = '1';
+            document.getElementById('input-longueur').value = '';
+            document.getElementById('input-largeur').value = '';
+            document.getElementById('input-indice').value = '';
+            document.getElementById('check-vitre').checked = true;
+            document.getElementById('check-toile').checked = false;
+            document.getElementById('check-isorel').checked = true;
+            document.getElementById('check-marie-louise').checked = false;
+            document.getElementById('check-livraison').checked = true;
+            document.getElementById('select-format-override').value = 'auto';
+            document.getElementById('ref-match-badge').classList.add('hidden');
+            document.getElementById('indice-auto-source').classList.add('hidden');
+            hasCalculatedOnce = false;
+            document.getElementById('result-card-section').classList.add('hidden');
+            document.getElementById('mobile-bar-price').textContent = 'Appuyez sur CALCUL';
+            calculate(false);
+        }
+
+        /* ==========================================================================
+           DÉMARRAGE DE L'APPLICATION
+           ========================================================================== */
+        document.addEventListener('DOMContentLoaded', async () => {
+            bootstrapData();
+            try {
+                const rawSession = sessionStorage.getItem(SESSION_USER_KEY);
+                if (rawSession) {
+                    const parsed = JSON.parse(rawSession);
+                    const valid = usersList.find(u => u.username === parsed.username && u.role === parsed.role);
+                    if (valid) {
+                        currentUser = { username: valid.username, role: valid.role };
+                        activateWorkspace();
+                    }
+                }
+            } catch (e) {}
+
+            // Synchronisation automatique au démarrage puis toutes les 15 secondes
+            await pullCloudState(false);
+            setInterval(() => {
+                if (navigator.onLine) pullCloudState(false);
+            }, 15000);
+        });
+    </script>
+</body>
+</html>
