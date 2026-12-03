@@ -1420,16 +1420,17 @@
 
     <script>
         /* ==========================================================================
-           CHIFFREMENT LOCAL & SYNCHRONISATION CLOUD MULTI-APPAREILS (JSONBLOB CORS)
+           CHIFFREMENT LOCAL & SYNCHRONISATION CLOUD MULTI-APPAREILS (CLÉ FIXE PARTAGÉE)
            ========================================================================== */
         const CIPHER_SECRET          = 'CPD_ARKADIA_BOX02_SECURE_KEY_2025';
-        const CLOUD_BLOB_ID          = '0195f7a2-8c4b-7e10-9a3d-4f6b2e8c1094';
-        const CLOUD_API_URL          = `https://jsonblob.com/api/jsonBlob/${CLOUD_BLOB_ID}`;
+        const SHARED_APP_KEY         = 'cpd_arkadia_box02_shared_store_v5';
+        const CLOUD_KV_URL           = `https://keyvalue.immanuel.co/api/KeyVal/GetValue/${SHARED_APP_KEY}/state`;
+        const CLOUD_KV_UPDATE_URL    = `https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${SHARED_APP_KEY}/state`;
         const STORAGE_KEY_USERS      = 'cpd_web_users_v1';
         const STORAGE_KEY_SETTINGS   = 'cpd_web_settings_v1';
         const STORAGE_KEY_CATALOG    = 'cpd_web_catalog_v2';
         const STORAGE_KEY_HISTORY    = 'cpd_web_history_v1';
-        const STORAGE_KEY_UPDATED_AT = 'cpd_web_updated_at_v3';
+        const STORAGE_KEY_UPDATED_AT = 'cpd_web_updated_at_v5';
         const SESSION_USER_KEY       = 'cpd_web_active_session';
 
         const DEFAULT_USERS = [
@@ -1571,11 +1572,6 @@
             }
         }
 
-        function getActiveCloudUrl() {
-            const customBlob = localStorage.getItem('cpd_custom_blob_url');
-            return customBlob || CLOUD_API_URL;
-        }
-
         async function pushCloudState(silent = true) {
             if (isCloudSyncing) {
                 pendingCloudPush = true;
@@ -1594,31 +1590,11 @@
                     baguetteCatalog,
                     quoteHistory
                 });
-                const bodyJson = JSON.stringify({ payload: encryptedBundle, updatedAt: lastCloudTimestamp });
-                let res = await fetch(getActiveCloudUrl(), {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: bodyJson
+                const encodedVal = encodeURIComponent(encryptedBundle);
+                const res = await fetch(`${CLOUD_KV_UPDATE_URL}/${encodedVal}`, {
+                    method: 'POST',
+                    cache: 'no-store'
                 });
-
-                if (res.status === 404) {
-                    const createRes = await fetch('https://jsonblob.com/api/jsonBlob', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json'
-                        },
-                        body: bodyJson
-                    });
-                    if (createRes.ok) {
-                        const loc = createRes.headers.get('Location');
-                        if (loc) localStorage.setItem('cpd_custom_blob_url', loc);
-                        res = createRes;
-                    }
-                }
 
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 setSyncBadge('ok', '● Synchronisé');
@@ -1640,21 +1616,27 @@
         async function pullCloudState(forceApply = false) {
             if (isCloudSyncing || pendingCloudPush) return;
             try {
-                const res = await fetch(`${getActiveCloudUrl()}?t=${Date.now()}`, {
+                const res = await fetch(`${CLOUD_KV_URL}?t=${Date.now()}`, {
                     method: 'GET',
-                    headers: { 'Accept': 'application/json' },
                     cache: 'no-store'
                 });
-                if (res.status === 404) {
-                    await pushCloudState(true);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                let rawText = await res.text();
+                if (rawText.startsWith('"') && rawText.endsWith('"')) {
+                    try { rawText = JSON.parse(rawText); } catch (e) {}
+                }
+                if (!rawText || rawText === 'null' || rawText === '""') {
+                    if (currentUser && currentUser.role === 'admin') {
+                        await pushCloudState(true);
+                    }
+                    setSyncBadge('ok', '● Synchronisé');
                     return;
                 }
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const data = await res.json();
-                const remote = decryptPayload(data && data.payload);
+
+                const remote = decryptPayload(rawText);
                 if (!remote || typeof remote !== 'object') return;
 
-                const remoteTs = Number(remote.updatedAt || data.updatedAt || 0);
+                const remoteTs = Number(remote.updatedAt || 0);
                 if (forceApply || remoteTs > lastCloudTimestamp) {
                     const hadPreviousSync = lastCloudTimestamp > 0;
                     const prevCatalogJson = JSON.stringify(baguetteCatalog);
