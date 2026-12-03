@@ -1420,27 +1420,25 @@
 
     <script>
         /* ==========================================================================
-           CHIFFREMENT LOCAL & SYNCHRONISATION CLOUD MULTI-APPAREILS (CLÉ FIXE PARTAGÉE)
+           CHIFFREMENT LOCAL & SYNCHRONISATION CLOUD TEMPS RÉEL (NTFY.SH CORS *)
            ========================================================================== */
         const CIPHER_SECRET          = 'CPD_ARKADIA_BOX02_SECURE_KEY_2025';
-        const SHARED_APP_KEY         = 'cpd_arkadia_box02_shared_store_v5';
-        const CLOUD_KV_URL           = `https://keyvalue.immanuel.co/api/KeyVal/GetValue/${SHARED_APP_KEY}/state`;
-        const CLOUD_KV_UPDATE_URL    = `https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${SHARED_APP_KEY}/state`;
+        const NTFY_TOPIC             = 'cpd_arkadia_box02_sync_v6_98421';
+        const CLOUD_TOPIC_URL        = `https://ntfy.sh/${NTFY_TOPIC}`;
         const STORAGE_KEY_USERS      = 'cpd_web_users_v1';
         const STORAGE_KEY_SETTINGS   = 'cpd_web_settings_v1';
         const STORAGE_KEY_CATALOG    = 'cpd_web_catalog_v2';
         const STORAGE_KEY_HISTORY    = 'cpd_web_history_v1';
-        const STORAGE_KEY_UPDATED_AT = 'cpd_web_updated_at_v5';
+        const STORAGE_KEY_UPDATED_AT = 'cpd_web_updated_at_v6';
         const SESSION_USER_KEY       = 'cpd_web_active_session';
 
         const DEFAULT_USERS = [
-            { username: 'admin', password: 'admin1234', role: 'admin' },
-            { username: 'vendeur1', password: '1234', role: 'seller' },
-            { username: 'dmt', password: '0000', role: 'seller' },
-            { username: 'charifou city', password: '0000', role: 'seller' },
-            { username: 'charifou water', password: '0000', role: 'seller' },
-            { username: 'photo service', password: '0000', role: 'seller' },
-            { username: 'fujifilm', password: '0000', role: 'seller' }
+            { username: 'admin', pass: 'admin1234', role: 'admin' },
+            { username: 'DMT', pass: '0000', role: 'seller' },
+            { username: 'CHARIFOU CITY', pass: '0000', role: 'seller' },
+            { username: 'CHARIFOU WATER', pass: '0000', role: 'seller' },
+            { username: 'PHOTO SERVICE', pass: '0000', role: 'seller' },
+            { username: 'FUJIFILM', pass: '0000', role: 'seller' }
         ];
 
         const DEFAULT_SETTINGS = {
@@ -1450,7 +1448,7 @@
             sup1Price: 25000,
             sup2Price: 35000,
             toilePrice: 20000,
-            livraisonLargePrice: 45000
+            livraisonPrice: 45000
         };
 
         const OFFICIAL_CATALOG = [
@@ -1467,7 +1465,7 @@
             { ref: 'CHIC', indice: 200 }, { ref: 'RITZ', indice: 200 }, { ref: 'GLITZ', indice: 200 },
             { ref: '211S', indice: 200 }, { ref: '610', indice: 200 }, { ref: '152', indice: 200 },
             { ref: '30-0K', indice: 200 }, { ref: '41', indice: 200 }, { ref: '35 / 38', indice: 200 },
-            { ref: '374', indice: 200 }, { ref: '0- / 43-22', indice: 200 }, { ref: '1B / CURVY', indice: 200 },
+            { ref: '374', indice: 200 }, { ref: '0- / 43-22', indice: 200 }, { ref: '1B  /  CURVY', indice: 200 },
             { ref: 'CHER', indice: 200 }, { ref: '53 -BLACk', indice: 200 }, { ref: '3300', indice: 200 },
             { ref: 'Ref 42-45', indice: 240 }, { ref: 'ZEAL', indice: 240 }, { ref: 'DIV', indice: 240 },
             { ref: 'EMP', indice: 240 }, { ref: 'PRISM', indice: 240 }, { ref: 'PRIM', indice: 240 },
@@ -1503,11 +1501,80 @@
         let quoteHistory = [];
         let indiceUnit = 'cm';
         let lastCalculation = null;
-        let hasCalculatedOnce = false;
-        let lastCloudTimestamp = 0;
+        let lastLivraisonAutoEligible = false;
         let isCloudSyncing = false;
         let pendingCloudPush = false;
         let pendingPushSilent = true;
+        let lastCloudTimestamp = Number(localStorage.getItem(STORAGE_KEY_UPDATED_AT) || 0);
+
+        /* Chiffrement XOR + Base64 pour sécuriser le stockage local */
+        function encryptPayload(dataObj) {
+            const jsonStr = JSON.stringify(dataObj);
+            const utf8Bytes = new TextEncoder().encode(jsonStr);
+            const keyBytes = new TextEncoder().encode(CIPHER_SECRET);
+            const out = new Uint8Array(utf8Bytes.length);
+            for (let i = 0; i < utf8Bytes.length; i++) {
+                out[i] = utf8Bytes[i] ^ keyBytes[i % keyBytes.length];
+            }
+            let binary = '';
+            for (let i = 0; i < out.length; i++) binary += String.fromCharCode(out[i]);
+            return 'ENC1:' + btoa(binary);
+        }
+
+        function decryptPayload(cipherStr) {
+            if (!cipherStr || typeof cipherStr !== 'string') return null;
+            if (!cipherStr.startsWith('ENC1:')) return JSON.parse(cipherStr);
+            const binary = atob(cipherStr.slice(5));
+            const bytes = new Uint8Array(binary.length);
+            const keyBytes = new TextEncoder().encode(CIPHER_SECRET);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i) ^ keyBytes[i % keyBytes.length];
+            }
+            const jsonStr = new TextDecoder().decode(bytes);
+            return JSON.parse(jsonStr);
+        }
+
+        function saveSecure(key, value) {
+            try { localStorage.setItem(key, encryptPayload(value)); } catch (e) {}
+        }
+
+        function loadSecure(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return null;
+                return decryptPayload(raw);
+            } catch (e) { return null; }
+        }
+
+        function roundToHundred(amount) {
+            const val = Math.max(0, amount || 0);
+            if (val === 0) return 0;
+            return Math.ceil(val / 100) * 100;
+        }
+
+        function formatAr(amount) {
+            const val = Math.round(amount || 0);
+            return val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ar';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `toast-item toast-${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
 
         function setSyncBadge(state, label) {
             const el = document.getElementById('cloud-sync-indicator');
@@ -1518,60 +1585,9 @@
             else el.style.color = '#fda4af';
         }
 
-        function encryptPayload(obj) {
-            try {
-                const jsonStr = JSON.stringify(obj);
-                const bytes = new TextEncoder().encode(jsonStr);
-                const keyBytes = new TextEncoder().encode(CIPHER_SECRET);
-                const xored = new Uint8Array(bytes.length);
-                for (let i = 0; i < bytes.length; i++) {
-                    xored[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
-                }
-                let binary = '';
-                for (let i = 0; i < xored.length; i++) {
-                    binary += String.fromCharCode(xored[i]);
-                }
-                return 'ENC_V1:' + btoa(binary);
-            } catch (e) {
-                return JSON.stringify(obj);
-            }
-        }
-
-        function decryptPayload(raw) {
-            if (!raw || typeof raw !== 'string') return null;
-            try {
-                if (raw.startsWith('ENC_V1:')) {
-                    const b64 = raw.slice(7);
-                    const binary = atob(b64);
-                    const keyBytes = new TextEncoder().encode(CIPHER_SECRET);
-                    const out = new Uint8Array(binary.length);
-                    for (let i = 0; i < binary.length; i++) {
-                        out[i] = binary.charCodeAt(i) ^ keyBytes[i % keyBytes.length];
-                    }
-                    const decodedStr = new TextDecoder().decode(out);
-                    return JSON.parse(decodedStr);
-                }
-                return JSON.parse(raw);
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function saveSecure(key, data) {
-            try {
-                localStorage.setItem(key, encryptPayload(data));
-            } catch (e) {}
-        }
-
-        function loadSecure(key) {
-            try {
-                const raw = localStorage.getItem(key);
-                return decryptPayload(raw);
-            } catch (e) {
-                return null;
-            }
-        }
-
+        /* ==========================================================================
+           SYNCHRONISATION CLOUD MULTI-APPAREILS (NTFY.SH)
+           ========================================================================== */
         async function pushCloudState(silent = true) {
             if (isCloudSyncing) {
                 pendingCloudPush = true;
@@ -1590,10 +1606,14 @@
                     baguetteCatalog,
                     quoteHistory
                 });
-                const encodedVal = encodeURIComponent(encryptedBundle);
-                const res = await fetch(`${CLOUD_KV_UPDATE_URL}/${encodedVal}`, {
+
+                const res = await fetch(CLOUD_TOPIC_URL, {
                     method: 'POST',
-                    cache: 'no-store'
+                    body: encryptedBundle,
+                    headers: {
+                        'Title': 'CPD_SYNC_STATE',
+                        'Cache': 'yes'
+                    }
                 });
 
                 if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1616,16 +1636,31 @@
         async function pullCloudState(forceApply = false) {
             if (isCloudSyncing || pendingCloudPush) return;
             try {
-                const res = await fetch(`${CLOUD_KV_URL}?t=${Date.now()}`, {
+                const res = await fetch(`${CLOUD_TOPIC_URL}/json?poll=1&since=all&t=${Date.now()}`, {
                     method: 'GET',
                     cache: 'no-store'
                 });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
-                let rawText = await res.text();
-                if (rawText.startsWith('"') && rawText.endsWith('"')) {
-                    try { rawText = JSON.parse(rawText); } catch (e) {}
+                const rawLines = await res.text();
+                const lines = rawLines.split('\n').map(l => l.trim()).filter(Boolean);
+
+                let latestRemote = null;
+                let latestTs = 0;
+
+                for (const line of lines) {
+                    try {
+                        const evt = JSON.parse(line);
+                        if (evt && evt.event === 'message' && typeof evt.message === 'string') {
+                            const decoded = decryptPayload(evt.message);
+                            if (decoded && typeof decoded === 'object' && Number(decoded.updatedAt || 0) >= latestTs) {
+                                latestTs = Number(decoded.updatedAt || 0);
+                                latestRemote = decoded;
+                            }
+                        }
+                    } catch (err) {}
                 }
-                if (!rawText || rawText === 'null' || rawText === '""') {
+
+                if (!latestRemote) {
                     if (currentUser && currentUser.role === 'admin') {
                         await pushCloudState(true);
                     }
@@ -1633,33 +1668,29 @@
                     return;
                 }
 
-                const remote = decryptPayload(rawText);
-                if (!remote || typeof remote !== 'object') return;
-
-                const remoteTs = Number(remote.updatedAt || 0);
-                if (forceApply || remoteTs > lastCloudTimestamp) {
+                if (forceApply || latestTs > lastCloudTimestamp) {
                     const hadPreviousSync = lastCloudTimestamp > 0;
                     const prevCatalogJson = JSON.stringify(baguetteCatalog);
                     const prevSettingsJson = JSON.stringify(settings);
 
-                    lastCloudTimestamp = remoteTs;
+                    lastCloudTimestamp = latestTs;
                     localStorage.setItem(STORAGE_KEY_UPDATED_AT, String(lastCloudTimestamp));
 
-                    if (Array.isArray(remote.usersList) && remote.usersList.length > 0) {
-                        usersList = remote.usersList;
+                    if (Array.isArray(latestRemote.usersList) && latestRemote.usersList.length > 0) {
+                        usersList = latestRemote.usersList;
                         saveSecure(STORAGE_KEY_USERS, usersList);
                     }
-                    if (remote.settings) {
-                        settings = { ...DEFAULT_SETTINGS, ...remote.settings };
+                    if (latestRemote.settings) {
+                        settings = { ...DEFAULT_SETTINGS, ...latestRemote.settings };
                         saveSecure(STORAGE_KEY_SETTINGS, settings);
                     }
-                    if (Array.isArray(remote.baguetteCatalog) && remote.baguetteCatalog.length > 0) {
-                        baguetteCatalog = remote.baguetteCatalog;
+                    if (Array.isArray(latestRemote.baguetteCatalog) && latestRemote.baguetteCatalog.length > 0) {
+                        baguetteCatalog = latestRemote.baguetteCatalog;
                         saveSecure(STORAGE_KEY_CATALOG, baguetteCatalog);
                     }
-                    if (Array.isArray(remote.quoteHistory)) {
+                    if (Array.isArray(latestRemote.quoteHistory)) {
                         const mergedMap = new Map();
-                        [...remote.quoteHistory, ...quoteHistory].forEach(item => {
+                        [...latestRemote.quoteHistory, ...quoteHistory].forEach(item => {
                             if (item && item.id) mergedMap.set(item.id, item);
                         });
                         quoteHistory = Array.from(mergedMap.values()).sort((a, b) => b.id - a.id);
@@ -1690,40 +1721,15 @@
         }
 
         async function syncCloudNow(manual = false) {
-            if (manual) showToast('Synchronisation en cours...', 'info');
+            setSyncBadge('sync', '↻ Synchro...');
             await pullCloudState(manual);
-        }
-
-        function formatAr(amount) {
-            const val = Math.round(amount || 0);
-            return val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ar';
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = String(text || '');
-            return div.innerHTML;
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            toast.className = `toast-item toast-${type}`;
-            toast.textContent = message;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 250);
-            }, 3200);
+            if (manual) showToast('Données synchronisées avec tous les appareils !');
         }
 
         /* ==========================================================================
-           INITIALISATION, AUTHENTIFICATION & RÔLES
+           AUTHENTIFICATION & RÔLES (ADMIN VS VENDEURS)
            ========================================================================== */
         function initAppData() {
-            lastCloudTimestamp = Number(localStorage.getItem(STORAGE_KEY_UPDATED_AT) || 0);
-
             const savedUsers = loadSecure(STORAGE_KEY_USERS);
             if (Array.isArray(savedUsers) && savedUsers.length > 0) {
                 usersList = savedUsers;
@@ -1758,72 +1764,56 @@
                 quoteHistory = savedHistory;
             }
 
-            const sessionUser = sessionStorage.getItem(SESSION_USER_KEY);
-            if (sessionUser) {
-                const found = usersList.find(u => u.username.toLowerCase() === sessionUser.toLowerCase());
-                if (found) {
-                    applyLoggedInUser(found);
-                    return;
-                }
+            const activeUsername = sessionStorage.getItem(SESSION_USER_KEY);
+            if (activeUsername) {
+                const found = usersList.find(u => u.username.toLowerCase() === activeUsername.toLowerCase());
+                if (found) enterApplication(found);
             }
-
-            showLoginScreen();
-        }
-
-        function showLoginScreen() {
-            currentUser = null;
-            document.getElementById('login-screen').classList.remove('hidden');
-            document.getElementById('app-shell').classList.add('hidden');
-            document.getElementById('app-shell').style.display = 'none';
-            document.getElementById('login-password').value = '';
-            document.getElementById('login-error-box').classList.add('hidden');
         }
 
         function toggleLoginPasswordVisibility() {
-            const pwdInput = document.getElementById('login-password');
+            const passInput = document.getElementById('login-password');
             const showIcon = document.getElementById('eye-icon-show');
             const hideIcon = document.getElementById('eye-icon-hide');
-            if (!pwdInput) return;
-            const isHidden = pwdInput.type === 'password';
-            pwdInput.type = isHidden ? 'text' : 'password';
-            if (showIcon) showIcon.classList.toggle('hidden', isHidden);
-            if (hideIcon) hideIcon.classList.toggle('hidden', !isHidden);
+            if (!passInput) return;
+
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                if (showIcon) showIcon.classList.add('hidden');
+                if (hideIcon) hideIcon.classList.remove('hidden');
+            } else {
+                passInput.type = 'password';
+                if (showIcon) showIcon.classList.remove('hidden');
+                if (hideIcon) hideIcon.classList.add('hidden');
+            }
         }
 
         async function handleLogin(e) {
             e.preventDefault();
-            const usernameRaw = document.getElementById('login-username').value.trim();
-            const passwordRaw = document.getElementById('login-password').value;
+            const uname = document.getElementById('login-username').value.trim();
+            const pass  = document.getElementById('login-password').value;
             const errBox = document.getElementById('login-error-box');
+            const submitBtn = document.getElementById('btn-login-submit');
 
-            let matched = usersList.find(u =>
-                u.username.toLowerCase() === usernameRaw.toLowerCase() && u.password === passwordRaw
-            );
+            if (submitBtn) submitBtn.disabled = true;
+            await pullCloudState(false);
+            if (submitBtn) submitBtn.disabled = false;
 
-            if (!matched && navigator.onLine) {
-                await pullCloudState(false);
-                matched = usersList.find(u =>
-                    u.username.toLowerCase() === usernameRaw.toLowerCase() && u.password === passwordRaw
-                );
-            }
-
-            if (!matched) {
+            const account = usersList.find(u => u.username.toLowerCase() === uname.toLowerCase() && u.pass === pass);
+            if (!account) {
                 errBox.classList.remove('hidden');
+                document.getElementById('login-password').value = '';
+                document.getElementById('login-password').focus();
                 return;
             }
 
             errBox.classList.add('hidden');
-            sessionStorage.setItem(SESSION_USER_KEY, matched.username);
-            applyLoggedInUser(matched);
-            showToast(`Bienvenue ${matched.username} !`);
+            sessionStorage.setItem(SESSION_USER_KEY, account.username);
+            enterApplication(account);
+            showToast(`Bienvenue ${account.username} (${account.role === 'admin' ? 'Administrateur' : 'Vendeur'})`);
         }
 
-        function logoutUser() {
-            sessionStorage.removeItem(SESSION_USER_KEY);
-            showLoginScreen();
-        }
-
-        function applyLoggedInUser(user) {
+        function enterApplication(user) {
             currentUser = user;
             const isAdmin = user.role === 'admin';
 
@@ -1833,7 +1823,7 @@
             appShell.style.display = 'flex';
 
             const badge = document.getElementById('header-user-badge');
-            badge.textContent = `${user.username} (${isAdmin ? 'Admin' : 'Vendeur'})`;
+            badge.textContent = isAdmin ? `${user.username} (Admin)` : `${user.username} (Vendeur)`;
             badge.className = isAdmin ? 'role-pill role-admin' : 'role-pill role-seller';
 
             document.querySelectorAll('.admin-only').forEach(el => {
@@ -1841,9 +1831,11 @@
             });
 
             const bottomNav = document.getElementById('mobile-bottom-nav');
-            if (bottomNav) {
-                bottomNav.classList.toggle('admin-grid', isAdmin);
-            }
+            if (bottomNav) bottomNav.classList.toggle('admin-grid', isAdmin);
+
+            document.getElementById('result-header-label').textContent = isAdmin
+                ? 'Détail du calcul (Mode Admin)'
+                : 'Détail & Prix Final Calculé';
 
             updateSettingsUI();
             updateCatalogBadges();
@@ -1852,6 +1844,15 @@
             renderCatalogTable();
             renderHistoryList();
             calculate(false);
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            sessionStorage.removeItem(SESSION_USER_KEY);
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-error-box').classList.add('hidden');
         }
 
         /* ==========================================================================
@@ -1871,19 +1872,17 @@
         async function updateAdminPassword(e) {
             e.preventDefault();
             if (!currentUser || currentUser.role !== 'admin') return;
-            const newPwd = document.getElementById('admin-new-password').value.trim();
-            if (newPwd.length < 4) {
-                showToast('Minimum 4 caractères requis.', 'error');
-                return;
-            }
-            const adminUser = usersList.find(u => u.role === 'admin');
-            if (adminUser) {
-                adminUser.password = newPwd;
+            const input = document.getElementById('admin-new-password');
+            const newPass = input.value.trim();
+            if (newPass.length < 4) return;
+            const adminAcc = usersList.find(u => u.role === 'admin');
+            if (adminAcc) {
+                adminAcc.pass = newPass;
                 saveSecure(STORAGE_KEY_USERS, usersList);
-                document.getElementById('admin-new-password').value = '';
                 renderUsersTable();
+                input.value = '';
+                showToast('Mot de passe Admin modifié, envoi aux postes...');
                 await pushCloudState(false);
-                showToast('Mot de passe Administrateur mis à jour.');
             }
         }
 
@@ -1893,38 +1892,30 @@
             const uInput = document.getElementById('new-seller-username');
             const pInput = document.getElementById('new-seller-password');
             const username = uInput.value.trim();
-            const password = pInput.value.trim();
+            const pass = pInput.value.trim();
+            if (!username || !pass) return;
 
-            if (!username || password.length < 3) {
-                showToast('Identifiant ou mot de passe trop court.', 'error');
-                return;
-            }
             if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) {
                 showToast('Cet identifiant existe déjà.', 'error');
                 return;
             }
-
-            usersList.push({ username, password, role: 'seller' });
+            usersList.push({ username, pass, role: 'seller' });
             saveSecure(STORAGE_KEY_USERS, usersList);
+            renderUsersTable();
             uInput.value = '';
             pInput.value = '';
-            renderUsersTable();
+            showToast(`Vendeur "${username}" créé, synchronisation...`);
             await pushCloudState(false);
-            showToast(`Compte vendeur "${username}" créé et synchronisé.`);
         }
 
-        async function updateUserPasswordInline(index, newVal) {
+        async function updateUserPasswordRow(index, newPass) {
             if (!currentUser || currentUser.role !== 'admin') return;
-            const trimmed = String(newVal || '').trim();
-            if (trimmed.length < 3) {
-                showToast('Mot de passe trop court (min 3 caractères).', 'error');
-                renderUsersTable();
-                return;
-            }
-            usersList[index].password = trimmed;
+            const clean = newPass.trim();
+            if (clean.length < 3) return;
+            usersList[index].pass = clean;
             saveSecure(STORAGE_KEY_USERS, usersList);
-            await pushCloudState(false);
             showToast(`Mot de passe mis à jour pour ${usersList[index].username}.`);
+            await pushCloudState(true);
         }
 
         async function deleteSellerAccount(index) {
@@ -1934,8 +1925,8 @@
             usersList.splice(index, 1);
             saveSecure(STORAGE_KEY_USERS, usersList);
             renderUsersTable();
-            await pushCloudState(false);
             showToast(`Compte "${name}" supprimé.`, 'info');
+            await pushCloudState(true);
         }
 
         function renderUsersTable() {
@@ -1950,9 +1941,9 @@
                         </span>
                     </td>
                     <td>
-                        <input type="text" value="${escapeHtml(u.password)}"
-                            onchange="updateUserPasswordInline(${idx}, this.value)"
-                            class="table-ind-input" style="width:110px;">
+                        <input type="text" value="${escapeHtml(u.pass)}"
+                            onchange="updateUserPasswordRow(${idx}, this.value)"
+                            class="table-ind-input" style="width:120px;">
                     </td>
                     <td style="text-align:right;">
                         ${u.role === 'admin'
@@ -1964,7 +1955,7 @@
         }
 
         /* ==========================================================================
-           JOURNAL HISTORIQUE DES CALCULS (ADMIN UNIQUEMENT)
+           JOURNAL DES CALCULS EFFECTUÉS PAR LES VENDEURS (ADMIN UNIQUEMENT)
            ========================================================================== */
         function updateHistoryBadges() {
             const el = document.getElementById('header-history-count');
@@ -1982,39 +1973,46 @@
             }
         }
 
+        async function clearQuoteHistory() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            quoteHistory = [];
+            saveSecure(STORAGE_KEY_HISTORY, quoteHistory);
+            updateHistoryBadges();
+            renderHistoryList();
+            showToast('Historique vidé.', 'info');
+            await pushCloudState(true);
+        }
+
         function renderHistoryList() {
             const container = document.getElementById('history-list-container');
             if (!container) return;
-
             if (quoteHistory.length === 0) {
-                container.innerHTML = `<div class="empty-quote"><p style="font-size:13px; font-weight:700; color:#475569;">Aucun calcul enregistré pour le moment.</p></div>`;
+                container.innerHTML = `<div class="empty-quote"><p style="font-size:13px; color:#64748b;">Aucun calcul enregistré pour le moment.</p></div>`;
                 return;
             }
-
             container.innerHTML = quoteHistory.map(entry => {
-                const opts = [];
-                if (entry.isToile) opts.push('Option Toile (Sans vitre)');
-                else if (entry.includeVitre) opts.push('Avec vitre');
-                else opts.push('Sans vitre');
-                if (entry.includeIsorel) opts.push('Isorel');
-                if (entry.includeMarieLouise) opts.push('Marie-Louise');
-                if (entry.costLivraison > 0) opts.push(`Livraison +${formatAr(entry.costLivraison)}`);
+                const finitions = [
+                    entry.isToile ? 'Toile (Sans vitre)' : (entry.includeVitre ? 'Avec vitre' : 'Sans vitre'),
+                    entry.includeIsorel ? 'Isorel' : 'Sans isorel'
+                ];
+                if (entry.includeMarieLouise) finitions.push('Marie-Louise');
+                if (entry.tier === 'tier1') finitions.push('Sup. >60×90');
+                if (entry.tier === 'tier2') finitions.push('Sup. >100×130');
+                if (entry.hasLivraison && entry.costLivraison > 0) finitions.push(`Livraison +${formatAr(entry.costLivraison)}`);
 
                 return `
                     <div class="history-item">
                         <div class="history-head">
                             <div>
-                                <strong style="font-size:13px; color:#0f172a;">${escapeHtml(entry.ref)} (${entry.L_cm}×${entry.l_cm} cm)</strong>
-                                <span class="role-pill ${entry.role === 'admin' ? 'role-admin' : 'role-seller'}" style="margin-left:6px;">
-                                    ${escapeHtml(entry.user)}
-                                </span>
+                                <span class="role-pill ${entry.role === 'admin' ? 'role-admin' : 'role-seller'}">${escapeHtml(entry.seller)}</span>
+                                <strong style="font-size:13px; margin-left:6px; color:#0f172a;">${escapeHtml(entry.ref)} (${entry.L_cm}×${entry.l_cm} cm)</strong>
                             </div>
-                            <span style="font-size:11px; color:#64748b; font-weight:700;">${escapeHtml(entry.timestamp)}</span>
+                            <span style="font-size:11px; color:#64748b;">${escapeHtml(entry.dateStr)}</span>
                         </div>
                         <div style="font-size:12px; color:#475569;">
-                            Indice : <strong>${entry.indice}</strong> • Qté : <strong>${entry.qty}</strong> • ${opts.join(' • ')}
+                            Indice : <strong>${entry.indice}</strong> • Qté : <strong>${entry.qty}</strong> • ${finitions.join(' • ')}
                         </div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:4px; border-top:1px solid #e2e8f0; font-size:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid #e2e8f0; font-size:12px;">
                             <span>Unitaire : <strong>${formatAr(entry.unitPrice)}</strong></span>
                             <span style="font-size:14px; font-weight:900; color:#b45309;">Total : ${formatAr(entry.totalPrice)}</span>
                         </div>
@@ -2023,27 +2021,19 @@
             }).join('');
         }
 
-        async function clearQuoteHistory() {
-            if (!currentUser || currentUser.role !== 'admin') return;
-            quoteHistory = [];
-            saveSecure(STORAGE_KEY_HISTORY, quoteHistory);
-            updateHistoryBadges();
-            renderHistoryList();
-            await pushCloudState(false);
-            showToast('Historique des calculs vidé.', 'info');
-        }
-
         /* ==========================================================================
-           PARAMÈTRES DES TARIFS & COEFFICIENTS (ADMIN UNIQUEMENT)
+           PARAMÈTRES TARIFS (ADMIN UNIQUEMENT)
            ========================================================================== */
         function updateSettingsUI() {
             document.getElementById('badge-vitre').textContent = `L × l × ${settings.vitreCoef}`;
             document.getElementById('badge-isorel').textContent = `L × l × ${settings.isorelCoef}`;
             document.getElementById('badge-ml').textContent = `L × l × ${settings.marieLouiseCoef}`;
-            const descLiv = document.getElementById('desc-livraison-option');
-            if (descLiv) {
-                descLiv.textContent = `+${formatAr(settings.livraisonLargePrice)} appliqués automatiquement si format > 60×90 cm`;
+
+            const livDesc = document.getElementById('desc-livraison-option');
+            if (livDesc) {
+                livDesc.textContent = `+${formatAr(settings.livraisonPrice)} appliqués automatiquement si format > 60×90 cm`;
             }
+
             const opt1 = document.querySelector('#select-format-override option[value="tier1"]');
             const opt2 = document.querySelector('#select-format-override option[value="tier2"]');
             if (opt1) opt1.textContent = `Forcer > 60×90 cm (+${formatAr(settings.sup1Price)})`;
@@ -2060,7 +2050,7 @@
                 document.getElementById('set-sup1').value = settings.sup1Price;
                 document.getElementById('set-sup2').value = settings.sup2Price;
                 document.getElementById('set-toile').value = settings.toilePrice;
-                document.getElementById('set-livraison').value = settings.livraisonLargePrice;
+                document.getElementById('set-livraison').value = settings.livraisonPrice;
                 modal.classList.remove('hidden');
             } else {
                 modal.classList.add('hidden');
@@ -2070,19 +2060,19 @@
         async function saveSettings(e) {
             e.preventDefault();
             if (!currentUser || currentUser.role !== 'admin') return;
-            settings.vitreCoef           = Math.max(0, parseFloat(document.getElementById('set-vitre-coef').value) || 0);
-            settings.isorelCoef          = Math.max(0, parseFloat(document.getElementById('set-isorel-coef').value) || 0);
-            settings.marieLouiseCoef     = Math.max(0, parseFloat(document.getElementById('set-ml-coef').value) || 0);
-            settings.sup1Price           = Math.max(0, parseFloat(document.getElementById('set-sup1').value) || 0);
-            settings.sup2Price           = Math.max(0, parseFloat(document.getElementById('set-sup2').value) || 0);
-            settings.toilePrice          = Math.max(0, parseFloat(document.getElementById('set-toile').value) || 0);
-            settings.livraisonLargePrice = Math.max(0, parseFloat(document.getElementById('set-livraison').value) || 0);
+            settings.vitreCoef       = Math.max(0, parseFloat(document.getElementById('set-vitre-coef').value) || 0);
+            settings.isorelCoef      = Math.max(0, parseFloat(document.getElementById('set-isorel-coef').value) || 0);
+            settings.marieLouiseCoef = Math.max(0, parseFloat(document.getElementById('set-ml-coef').value) || 0);
+            settings.sup1Price       = Math.max(0, parseFloat(document.getElementById('set-sup1').value) || 0);
+            settings.sup2Price       = Math.max(0, parseFloat(document.getElementById('set-sup2').value) || 0);
+            settings.toilePrice      = Math.max(0, parseFloat(document.getElementById('set-toile').value) || 0);
+            settings.livraisonPrice  = Math.max(0, parseFloat(document.getElementById('set-livraison').value) || 0);
             saveSecure(STORAGE_KEY_SETTINGS, settings);
             updateSettingsUI();
             calculate(false);
             toggleSettingsModal(false);
+            showToast('Tarifs mis à jour, synchronisation...');
             await pushCloudState(false);
-            showToast('Tarifs mis à jour et synchronisés.');
         }
 
         async function resetDefaultSettings() {
@@ -2092,12 +2082,12 @@
             toggleSettingsModal(true);
             updateSettingsUI();
             calculate(false);
-            await pushCloudState(false);
             showToast('Valeurs par défaut restaurées.', 'info');
+            await pushCloudState(true);
         }
 
         /* ==========================================================================
-           LISTE DÉROULANTE RÉFÉRENCES BAGUETTES & CATALOGUE ADMIN
+           CATALOGUE RÉFÉRENCES & INDICES (ADMIN GÈRE, VENDEURS SÉLECTIONNENT)
            ========================================================================== */
         function openRefDropdown() {
             renderRefDropdown(document.getElementById('input-ref').value);
@@ -2113,21 +2103,32 @@
         function renderRefDropdown(filterText = '') {
             const list = document.getElementById('ref-dropdown-list');
             const q = filterText.trim().toLowerCase();
+            const L = Math.max(0, parseFloat(document.getElementById('input-longueur')?.value) || 0);
+            const l = Math.max(0, parseFloat(document.getElementById('input-largeur')?.value) || 0);
+            const isOver40x50 = L > 0 && l > 0 && (Math.max(L, l) > 50 || Math.min(L, l) > 40);
+            const isToile = document.getElementById('check-toile')?.checked || false;
+            const includeVitre = !isToile && (document.getElementById('check-vitre')?.checked ?? true);
+
             const matches = baguetteCatalog.filter(item =>
                 item.ref.toLowerCase().includes(q) || String(item.indice).includes(q)
             );
 
             if (matches.length === 0) {
-                list.innerHTML = `<div style="padding:12px; font-size:12px; color:#64748b;">Aucune référence trouvée.</div>`;
+                list.innerHTML = `<div style="padding:12px 14px; font-size:12px; color:#64748b;">Aucune référence trouvée dans le catalogue.</div>`;
                 return;
             }
 
-            list.innerHTML = matches.map(item => `
-                <button type="button" class="dropdown-item" onclick="selectCatalogRef('${escapeHtml(item.ref).replace(/'/g, "\\'")}')">
-                    <span class="dropdown-item-ref">${escapeHtml(item.ref)}</span>
-                    <span class="dropdown-item-ind">Indice : ${item.indice}</span>
-                </button>
-            `).join('');
+            list.innerHTML = matches.map(item => {
+                const blockedWithGlass = isOver40x50 && includeVitre && Number(item.indice) < 200;
+                return `
+                    <button type="button" class="dropdown-item" onclick="selectCatalogRef('${escapeHtml(item.ref).replace(/'/g, "\\'")}')">
+                        <span class="dropdown-item-ref">${escapeHtml(item.ref)}</span>
+                        <span class="dropdown-item-ind" style="${blockedWithGlass ? 'background:#ffe4e6; color:#9f1239;' : ''}">
+                            Indice : ${item.indice}${blockedWithGlass ? ' (Sans vitre uniquement >40×50)' : ''}
+                        </span>
+                    </button>
+                `;
+            }).join('');
         }
 
         function selectCatalogRef(refName) {
@@ -2183,23 +2184,19 @@
             }
         }
 
-        async function saveCatalogToStorage() {
+        function saveCatalogToStorage() {
             saveSecure(STORAGE_KEY_CATALOG, baguetteCatalog);
             updateCatalogBadges();
             renderCatalogTable();
-            onRefInputChange();
-            await pushCloudState(true);
         }
 
         function updateCatalogBadges() {
             const n = baguetteCatalog.length;
-            const hdr = document.getElementById('header-catalog-count');
-            const mod = document.getElementById('modal-catalog-count');
-            if (hdr) hdr.textContent = n;
-            if (mod) mod.textContent = n;
+            document.getElementById('header-catalog-count').textContent = n;
+            document.getElementById('modal-catalog-count').textContent = n;
         }
 
-        async function upsertCatalogItems(items) {
+        async function upsertCatalogItems(items, announceSync = true) {
             let added = 0, updated = 0;
             items.forEach(entry => {
                 const ref = String(entry.ref || '').trim();
@@ -2215,36 +2212,46 @@
                     added++;
                 }
             });
-            await saveCatalogToStorage();
+            saveCatalogToStorage();
+            onRefInputChange();
+            await pushCloudState(!announceSync);
             return { added, updated };
         }
 
         async function addSingleCatalogItem(e) {
             e.preventDefault();
+            if (!currentUser || currentUser.role !== 'admin') return;
             const refEl = document.getElementById('new-cat-ref');
             const indEl = document.getElementById('new-cat-indice');
             const ref = refEl.value.trim();
             const indice = parseFloat(indEl.value);
             if (!ref || isNaN(indice) || indice <= 0) return;
-            await upsertCatalogItems([{ ref, indice }]);
             refEl.value = '';
             indEl.value = '';
-            showToast(`Référence "${ref}" enregistrée et synchronisée (Indice ${indice}).`);
+            showToast(`Référence "${ref}" enregistrée (Indice ${indice}), synchronisation...`);
+            await upsertCatalogItems([{ ref, indice }], true);
         }
 
         async function updateCatalogItemIndice(index, val) {
+            if (!currentUser || currentUser.role !== 'admin') return;
             const parsed = parseFloat(val);
             if (isNaN(parsed) || parsed <= 0) return;
+            const refName = baguetteCatalog[index].ref;
             baguetteCatalog[index].indice = parsed;
-            await saveCatalogToStorage();
-            showToast(`Indice mis à jour et synchronisé pour ${baguetteCatalog[index].ref}.`);
+            saveCatalogToStorage();
+            onRefInputChange();
+            showToast(`Indice mis à jour pour ${refName}, synchronisation...`);
+            await pushCloudState(false);
         }
 
         async function deleteCatalogItem(index) {
+            if (!currentUser || currentUser.role !== 'admin') return;
             const removedRef = baguetteCatalog[index]?.ref || '';
             baguetteCatalog.splice(index, 1);
-            await saveCatalogToStorage();
-            showToast(`Référence "${removedRef}" supprimée et synchronisée.`, 'info');
+            saveCatalogToStorage();
+            onRefInputChange();
+            showToast(`Référence "${removedRef}" supprimée, synchronisation...`, 'info');
+            await pushCloudState(false);
         }
 
         function renderCatalogTable() {
@@ -2276,6 +2283,7 @@
         }
 
         async function importBulkText() {
+            if (!currentUser || currentUser.role !== 'admin') return;
             const ta = document.getElementById('bulk-paste-input');
             const lines = ta.value.split(/\r?\n/);
             const parsed = [];
@@ -2293,15 +2301,18 @@
                 showToast('Format invalide. Exemple : 314 200', 'error');
                 return;
             }
-            const { added, updated } = await upsertCatalogItems(parsed);
             ta.value = '';
-            showToast(`Import réussi : ${added} ajoutées, ${updated} mises à jour (synchronisé).`);
+            const { added, updated } = await upsertCatalogItems(parsed, true);
+            showToast(`Import synchronisé : ${added} ajoutées, ${updated} mises à jour.`);
         }
 
         async function resetOfficialCatalog() {
+            if (!currentUser || currentUser.role !== 'admin') return;
             baguetteCatalog = OFFICIAL_CATALOG.map(x => ({ ...x }));
-            await saveCatalogToStorage();
+            saveCatalogToStorage();
+            onRefInputChange();
             showToast(`Les ${OFFICIAL_CATALOG.length} références officielles sont chargées et synchronisées.`);
+            await pushCloudState(false);
         }
 
         function exportBackupJson() {
@@ -2309,7 +2320,8 @@
                 app: 'CADRE PHOTO ET DECOR',
                 exportedAt: new Date().toISOString(),
                 settings,
-                catalog: baguetteCatalog
+                catalog: baguetteCatalog,
+                history: quoteHistory
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -2318,7 +2330,7 @@
             a.download = `sauvegarde_cadres_${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('Fichier de sauvegarde téléchargé.');
+            showToast('Sauvegarde téléchargée.');
         }
 
         function importBackupJson(event) {
@@ -2332,11 +2344,10 @@
                         settings = { ...DEFAULT_SETTINGS, ...data.settings };
                         saveSecure(STORAGE_KEY_SETTINGS, settings);
                         updateSettingsUI();
-                        await pushCloudState(true);
                     }
                     if (Array.isArray(data.catalog)) {
-                        const { added, updated } = await upsertCatalogItems(data.catalog);
-                        showToast(`Sauvegarde restaurée et synchronisée (${added} ajoutées, ${updated} mises à jour).`);
+                        const { added, updated } = await upsertCatalogItems(data.catalog, true);
+                        showToast(`Restauré et synchronisé (${added} ajoutées, ${updated} mises à jour).`);
                     }
                     calculate(false);
                 } catch (err) {
@@ -2349,13 +2360,8 @@
         }
 
         /* ==========================================================================
-           MOTEUR DE CALCUL & RÈGLE MÉTIER INDICE < 200 (> 40×50 CM) + ARRONDI 100 AR
+           MOTEUR DE CALCUL (DÉCLENCHÉ PAR LE BOUTON "CALCUL")
            ========================================================================== */
-        function roundUp100(amount) {
-            if (!amount || amount <= 0) return 0;
-            return Math.ceil(amount / 100) * 100;
-        }
-
         function adjustQty(delta) {
             const el = document.getElementById('input-qty');
             const cur = parseInt(el.value, 10) || 1;
@@ -2371,16 +2377,20 @@
 
         function setIndiceUnit(unit) {
             indiceUnit = unit;
-            document.getElementById('btn-unit-cm').classList.toggle('active', unit === 'cm');
-            document.getElementById('btn-unit-m').classList.toggle('active', unit === 'm');
-            document.getElementById('indice-unit-label').textContent = unit === 'cm' ? 'Ar / cm' : 'Ar / m';
-            calculate(false);
-        }
+            const btnCm = document.getElementById('btn-unit-cm');
+            const btnM  = document.getElementById('btn-unit-m');
+            const label = document.getElementById('indice-unit-label');
 
-        function checkIndiceFormatRule(L, l, indice, includeVitre) {
-            const exceeds40x50 = L > 0 && l > 0 && (Math.max(L, l) > 50 || Math.min(L, l) > 40);
-            const lowIndice = indice > 0 && indice < 200;
-            return exceeds40x50 && lowIndice && includeVitre;
+            if (unit === 'cm') {
+                btnCm.classList.add('active');
+                btnM.classList.remove('active');
+                label.textContent = 'Ar / cm';
+            } else {
+                btnM.classList.add('active');
+                btnCm.classList.remove('active');
+                label.textContent = 'Ar / m';
+            }
+            calculate(false);
         }
 
         function calculate(revealResult = false) {
@@ -2408,28 +2418,43 @@
             const includeMarieLouise = document.getElementById('check-marie-louise').checked;
             const formatOverride = document.getElementById('select-format-override').value;
 
-            const isBlockedRule = checkIndiceFormatRule(L, l, indice, includeVitre);
-            const warnEl = document.getElementById('indice-format-warning');
-            if (warnEl) warnEl.classList.toggle('hidden', !isBlockedRule);
-
             const perimetre = (L + l) * 2;
             const surface = L * l;
 
-            const bagMult = indiceUnit === 'm' ? (perimetre / 100) : perimetre;
-            const costBaguette = Math.round(bagMult * indice);
-            const costVitre = includeVitre ? Math.round(surface * settings.vitreCoef) : 0;
-            const costIsorel = includeIsorel ? Math.round(surface * settings.isorelCoef) : 0;
-            const costMarieLouise = includeMarieLouise ? Math.round(surface * settings.marieLouiseCoef) : 0;
-
+            // Vérification règle métier : format > 40x50 cm avec vitre interdit si indice < 200
             const maxDim = Math.max(L, l);
             const minDim = Math.min(L, l);
-            const isOver60x90 = L > 0 && l > 0 && (minDim > 60 || maxDim > 90);
-            const isOver100x130 = L > 0 && l > 0 && (minDim > 100 || maxDim > 130);
+            const isOver40x50 = L > 0 && l > 0 && (maxDim > 50 || minDim > 40);
+            const isIndiceTooSmallForGlass = isOver40x50 && includeVitre && indice > 0 && indice < 200;
 
+            const warningBox = document.getElementById('indice-format-warning');
+            if (warningBox) {
+                warningBox.classList.toggle('hidden', !isIndiceTooSmallForGlass);
+            }
+
+            // 1. Baguette
+            const bagMult = indiceUnit === 'm' ? (perimetre / 100) : perimetre;
+            const costBaguette = Math.round(bagMult * indice);
+
+            // 2. Vitre
+            const costVitre = includeVitre ? Math.round(surface * settings.vitreCoef) : 0;
+
+            // 3. Isorel
+            const costIsorel = includeIsorel ? Math.round(surface * settings.isorelCoef) : 0;
+
+            // 4. Marie-Louise (Longueur x Largeur x 6)
+            const costMarieLouise = includeMarieLouise ? Math.round(surface * settings.marieLouiseCoef) : 0;
+
+            // 5. Suppléments Grands Formats (> 60x90 et > 100x130)
             let tier = 'none';
             if (formatOverride === 'auto') {
-                if (isOver100x130) tier = 'tier2';
-                else if (isOver60x90) tier = 'tier1';
+                if (L > 0 && l > 0) {
+                    if (minDim > 100 || maxDim > 130) {
+                        tier = 'tier2';
+                    } else if (minDim > 60 || maxDim > 90) {
+                        tier = 'tier1';
+                    }
+                }
             } else {
                 tier = formatOverride;
             }
@@ -2444,32 +2469,44 @@
                 formatLabel = `Grand format > 60×90 cm (+${formatAr(settings.sup1Price)})`;
             }
 
+            // 6. Option Toile
             const costToile = isToile ? settings.toilePrice : 0;
 
-            // Frais de livraison automatiques : 45 000 Ar dès que format > 60x90 cm (si activé)
-            const livraisonChecked = document.getElementById('check-livraison').checked;
-            const costLivraison = (livraisonChecked && isOver60x90) ? settings.livraisonLargePrice : 0;
+            // 7. Frais de livraison (automatique de 45 000 Ar si format > 60x90 cm)
+            const isOver60x90 = L > 0 && l > 0 && (minDim > 60 || maxDim > 90);
+            const livraisonCheckbox = document.getElementById('check-livraison');
+            if (isOver60x90 && !lastLivraisonAutoEligible) {
+                livraisonCheckbox.checked = true;
+            } else if (!isOver60x90 && lastLivraisonAutoEligible) {
+                livraisonCheckbox.checked = false;
+            }
+            lastLivraisonAutoEligible = isOver60x90;
+
+            const hasLivraison = isOver60x90 && livraisonCheckbox.checked;
+            const costLivraison = hasLivraison ? settings.livraisonPrice : 0;
 
             const rawUnitPrice = costBaguette + costVitre + costIsorel + costMarieLouise + costFormat + costToile + costLivraison;
-            const unitPrice = roundUp100(rawUnitPrice);
-            const totalPrice = roundUp100(unitPrice * qty);
+            const unitPrice = roundToHundred(rawUnitPrice);
+            const totalPrice = roundToHundred(unitPrice * qty);
 
+            // Mise à jour aperçu dimensions (sans afficher le prix avant clic sur CALCUL)
             document.getElementById('display-perimetre').textContent = `${perimetre} cm`;
             document.getElementById('display-surface').textContent = `${surface.toLocaleString('fr-FR')} cm²`;
             document.getElementById('detail-dimensions-badge').textContent = `${L} × ${l} cm`;
 
             const statusBadge = document.getElementById('badge-format-status');
             if (tier === 'tier2') {
-                statusBadge.textContent = `> 100×130 cm (+${formatAr(settings.sup2Price)})`;
+                statusBadge.textContent = '> 100×130 cm';
                 statusBadge.className = 'status-pill pill-rose';
             } else if (tier === 'tier1') {
-                statusBadge.textContent = `> 60×90 cm (+${formatAr(settings.sup1Price)})`;
+                statusBadge.textContent = '> 60×90 cm';
                 statusBadge.className = 'status-pill pill-amber';
             } else {
                 statusBadge.textContent = 'Format Standard';
                 statusBadge.className = 'status-pill pill-neutral';
             }
 
+            // Mise à jour des valeurs internes du détail
             document.getElementById('sub-baguette').textContent = indiceUnit === 'm'
                 ? `((${L} + ${l}) × 2 / 100) × ${indice}`
                 : `((${L} + ${l}) × 2) × ${indice}`;
@@ -2496,22 +2533,14 @@
             document.getElementById('sub-toile').textContent = isToile ? 'Option Toile appliquée' : 'Non sélectionnée';
             document.getElementById('cost-toile').textContent = formatAr(costToile);
 
-            document.getElementById('sub-livraison').textContent = !livraisonChecked
-                ? 'Désactivée'
-                : (isOver60x90 ? 'Format > 60×90 cm (+45 000 Ar)' : 'Format ≤ 60×90 cm (0 Ar)');
+            document.getElementById('sub-livraison').textContent = hasLivraison
+                ? 'Automatique (format > 60×90 cm)'
+                : (isOver60x90 ? 'Désactivée manuellement' : 'Non applicable (≤ 60×90 cm)');
             document.getElementById('cost-livraison').textContent = formatAr(costLivraison);
 
             document.getElementById('unit-total-price').textContent = formatAr(unitPrice);
             document.getElementById('qty-total-label').textContent = `Prix Final (Qté : ${qty})`;
             document.getElementById('line-total-price').textContent = formatAr(totalPrice);
-
-            if (revealResult) {
-                hasCalculatedOnce = true;
-            }
-            if (hasCalculatedOnce) {
-                document.getElementById('result-card-section').classList.remove('hidden');
-                document.getElementById('mobile-bar-price').textContent = formatAr(totalPrice);
-            }
 
             updateFramePreview(L, l, isToile, includeVitre, includeMarieLouise, tier);
 
@@ -2525,48 +2554,55 @@
                 includeIsorel,
                 includeMarieLouise,
                 tier,
+                hasLivraison,
                 costLivraison,
                 unitPrice,
                 totalPrice,
-                isBlockedRule
+                isIndiceTooSmallForGlass
             };
+
+            if (revealResult) {
+                document.getElementById('result-card-section').classList.remove('hidden');
+                document.getElementById('mobile-bar-price').textContent = formatAr(totalPrice);
+            }
         }
 
-        function triggerCalculAndRecord() {
+        /* Déclenchement explicite au clic sur le bouton CALCUL */
+        async function triggerCalculAndRecord() {
             calculate(false);
             if (!lastCalculation || lastCalculation.L_cm <= 0 || lastCalculation.l_cm <= 0) {
                 showToast('Veuillez saisir la Longueur et la Largeur.', 'error');
                 return;
             }
             if (lastCalculation.indice <= 0) {
-                showToast('Veuillez saisir ou sélectionner une référence / indice.', 'error');
+                showToast('Veuillez saisir ou sélectionner une Réf. Baguette.', 'error');
                 return;
             }
-            if (lastCalculation.isBlockedRule) {
-                showToast('Incompatible : format > 40×50 cm avec vitre interdit pour un indice < 200.', 'error');
+            if (lastCalculation.isIndiceTooSmallForGlass) {
+                showToast('Indice < 200 impossible avec vitre au-dessus de 40×50 cm (choisissez Sans vitre / Toile ou un indice ≥ 200).', 'error');
                 return;
             }
 
             calculate(true);
 
+            const now = new Date();
+            const dateStr = `${now.toLocaleDateString('fr-FR')} à ${now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
             const refRaw = document.getElementById('input-ref').value.trim();
-            const entry = {
+
+            quoteHistory.unshift({
                 id: Date.now() + Math.floor(Math.random() * 1000),
-                timestamp: new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }),
-                user: currentUser ? currentUser.username : 'inconnu',
+                seller: currentUser ? currentUser.username : 'Inconnu',
                 role: currentUser ? currentUser.role : 'seller',
+                dateStr,
                 ref: refRaw || 'Cadre sur mesure',
                 ...lastCalculation
-            };
+            });
 
-            quoteHistory.unshift(entry);
             saveSecure(STORAGE_KEY_HISTORY, quoteHistory);
             updateHistoryBadges();
             renderHistoryList();
-            pushCloudState(true);
-
-            document.getElementById('result-card-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            showToast(`Prix final calculé : ${formatAr(entry.totalPrice)}`);
+            showToast(`Prix final calculé : ${formatAr(lastCalculation.totalPrice)}`);
+            await pushCloudState(true);
         }
 
         function updateFramePreview(L, l, isToile, includeVitre, includeMarieLouise, tier) {
@@ -2620,25 +2656,24 @@
             document.getElementById('check-isorel').checked = true;
             document.getElementById('check-marie-louise').checked = false;
             document.getElementById('check-livraison').checked = true;
+            lastLivraisonAutoEligible = false;
             document.getElementById('select-format-override').value = 'auto';
             document.getElementById('ref-match-badge').classList.add('hidden');
             document.getElementById('indice-auto-source').classList.add('hidden');
-            document.getElementById('indice-format-warning').classList.add('hidden');
-            hasCalculatedOnce = false;
             document.getElementById('result-card-section').classList.add('hidden');
             document.getElementById('mobile-bar-price').textContent = 'Appuyez sur CALCUL';
             calculate(false);
         }
 
         /* ==========================================================================
-           DÉMARRAGE & SYNCHRONISATION PÉRIODIQUE (5 SECONDES)
+           DÉMARRAGE & SYNCHRONISATION PÉRIODIQUE (4 SECONDES)
            ========================================================================== */
         document.addEventListener('DOMContentLoaded', async () => {
             initAppData();
             await pullCloudState(false);
             setInterval(() => {
                 if (navigator.onLine) pullCloudState(false);
-            }, 5000);
+            }, 4000);
         });
     </script>
 </body>
