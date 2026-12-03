@@ -784,7 +784,7 @@
                         </svg>
                     </div>
                     <div style="min-width:0;">
-                        <h1 class="brand-title">CADRE PHOTO ET DECOR</h1>
+                        <h1 class="brand-title">CADRE PHOTO ET DECOR <span style="font-size:10px; background:#334155; color:#fbbf24; padding:1px 6px; border-radius:6px; margin-left:4px;">v7</span></h1>
                         <p class="brand-sub">
                             <span>Arkadia Analakely • Box 02 au 1er étage</span>
                             <span id="header-user-badge" class="role-pill role-seller">vendeur1</span>
@@ -1420,16 +1420,16 @@
 
     <script>
         /* ==========================================================================
-           CHIFFREMENT LOCAL & SYNCHRONISATION CLOUD TEMPS RÉEL (NTFY.SH CORS *)
+           CHIFFREMENT LOCAL & SYNCHRONISATION CLOUD TEMPS RÉEL (SANS LIMITE 4 KO)
            ========================================================================== */
         const CIPHER_SECRET          = 'CPD_ARKADIA_BOX02_SECURE_KEY_2025';
-        const NTFY_TOPIC             = 'cpd_arkadia_box02_sync_v6_98421';
-        const CLOUD_TOPIC_URL        = `https://ntfy.sh/${NTFY_TOPIC}`;
+        const CLOUD_RTDB_URL         = 'https://cadrephoto-sync-default-rtdb.firebaseio.com/arkadia_box02_v7.json';
+        const CLOUD_BACKUP_TOPIC     = 'https://ntfy.sh/cpd_arkadia_box02_ping_v7';
         const STORAGE_KEY_USERS      = 'cpd_web_users_v1';
         const STORAGE_KEY_SETTINGS   = 'cpd_web_settings_v1';
         const STORAGE_KEY_CATALOG    = 'cpd_web_catalog_v2';
         const STORAGE_KEY_HISTORY    = 'cpd_web_history_v1';
-        const STORAGE_KEY_UPDATED_AT = 'cpd_web_updated_at_v6';
+        const STORAGE_KEY_UPDATED_AT = 'cpd_web_updated_at_v7';
         const SESSION_USER_KEY       = 'cpd_web_active_session';
 
         const DEFAULT_USERS = [
@@ -1586,7 +1586,7 @@
         }
 
         /* ==========================================================================
-           SYNCHRONISATION CLOUD MULTI-APPAREILS (NTFY.SH)
+           SYNCHRONISATION CLOUD MULTI-APPAREILS (TEMPS RÉEL ILLIMITÉ)
            ========================================================================== */
         async function pushCloudState(silent = true) {
             if (isCloudSyncing) {
@@ -1599,29 +1599,41 @@
             try {
                 lastCloudTimestamp = Date.now();
                 localStorage.setItem(STORAGE_KEY_UPDATED_AT, String(lastCloudTimestamp));
-                const encryptedBundle = encryptPayload({
-                    updatedAt: lastCloudTimestamp,
-                    usersList,
-                    settings,
-                    baguetteCatalog,
-                    quoteHistory
-                });
 
-                const res = await fetch(CLOUD_TOPIC_URL, {
-                    method: 'POST',
-                    body: encryptedBundle,
-                    headers: {
-                        'Title': 'CPD_SYNC_STATE',
-                        'Cache': 'yes'
-                    }
+                // Format compact pour transfert ultra-rapide même en 3G/4G mobile
+                const compactCatalog = baguetteCatalog.map(c => [c.ref, c.indice]);
+                const compactUsers = usersList.map(u => [u.username, u.pass, u.role]);
+
+                const payloadObj = {
+                    updatedAt: lastCloudTimestamp,
+                    usersList: compactUsers,
+                    settings,
+                    baguetteCatalog: compactCatalog,
+                    quoteHistory: quoteHistory.slice(0, 120)
+                };
+
+                const encryptedBundle = encryptPayload(payloadObj);
+
+                const res = await fetch(CLOUD_RTDB_URL, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ payload: encryptedBundle, updatedAt: lastCloudTimestamp })
                 });
 
                 if (!res.ok) throw new Error('HTTP ' + res.status);
-                setSyncBadge('ok', '● Synchronisé');
+
+                // Signal léger (< 50 octets) sur ntfy pour réveiller instantanément les autres postes
+                fetch(CLOUD_BACKUP_TOPIC, {
+                    method: 'POST',
+                    body: String(lastCloudTimestamp)
+                }).catch(() => {});
+
+                const hhmm = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                setSyncBadge('ok', `● Synchro ${hhmm}`);
                 if (!silent) showToast('Modifications envoyées à tous les postes !');
             } catch (e) {
-                setSyncBadge('err', '● Hors-ligne');
-                if (!silent) showToast('Synchronisation impossible (vérifiez internet).', 'error');
+                setSyncBadge('err', '● Erreur synchro');
+                if (!silent) showToast('Échec envoi Cloud (' + (e.message || 'réseau') + ').', 'error');
             } finally {
                 isCloudSyncing = false;
                 if (pendingCloudPush) {
@@ -1636,39 +1648,26 @@
         async function pullCloudState(forceApply = false) {
             if (isCloudSyncing || pendingCloudPush) return;
             try {
-                const res = await fetch(`${CLOUD_TOPIC_URL}/json?poll=1&since=all&t=${Date.now()}`, {
+                const res = await fetch(`${CLOUD_RTDB_URL}?t=${Date.now()}`, {
                     method: 'GET',
                     cache: 'no-store'
                 });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
-                const rawLines = await res.text();
-                const lines = rawLines.split('\n').map(l => l.trim()).filter(Boolean);
+                const wrapper = await res.json();
 
-                let latestRemote = null;
-                let latestTs = 0;
-
-                for (const line of lines) {
-                    try {
-                        const evt = JSON.parse(line);
-                        if (evt && evt.event === 'message' && typeof evt.message === 'string') {
-                            const decoded = decryptPayload(evt.message);
-                            if (decoded && typeof decoded === 'object' && Number(decoded.updatedAt || 0) >= latestTs) {
-                                latestTs = Number(decoded.updatedAt || 0);
-                                latestRemote = decoded;
-                            }
-                        }
-                    } catch (err) {}
-                }
-
-                if (!latestRemote) {
+                if (!wrapper || !wrapper.payload) {
                     if (currentUser && currentUser.role === 'admin') {
                         await pushCloudState(true);
                     }
-                    setSyncBadge('ok', '● Synchronisé');
+                    const hhmm = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                    setSyncBadge('ok', `● Synchro ${hhmm}`);
                     return;
                 }
 
-                if (forceApply || latestTs > lastCloudTimestamp) {
+                const latestRemote = decryptPayload(wrapper.payload);
+                const latestTs = Number(latestRemote?.updatedAt || wrapper.updatedAt || 0);
+
+                if (latestRemote && (forceApply || latestTs > lastCloudTimestamp)) {
                     const hadPreviousSync = lastCloudTimestamp > 0;
                     const prevCatalogJson = JSON.stringify(baguetteCatalog);
                     const prevSettingsJson = JSON.stringify(settings);
@@ -1677,7 +1676,9 @@
                     localStorage.setItem(STORAGE_KEY_UPDATED_AT, String(lastCloudTimestamp));
 
                     if (Array.isArray(latestRemote.usersList) && latestRemote.usersList.length > 0) {
-                        usersList = latestRemote.usersList;
+                        usersList = latestRemote.usersList.map(u =>
+                            Array.isArray(u) ? { username: u[0], pass: u[1], role: u[2] } : u
+                        );
                         saveSecure(STORAGE_KEY_USERS, usersList);
                     }
                     if (latestRemote.settings) {
@@ -1685,7 +1686,9 @@
                         saveSecure(STORAGE_KEY_SETTINGS, settings);
                     }
                     if (Array.isArray(latestRemote.baguetteCatalog) && latestRemote.baguetteCatalog.length > 0) {
-                        baguetteCatalog = latestRemote.baguetteCatalog;
+                        baguetteCatalog = latestRemote.baguetteCatalog.map(c =>
+                            Array.isArray(c) ? { ref: c[0], indice: Number(c[1]) } : c
+                        );
                         saveSecure(STORAGE_KEY_CATALOG, baguetteCatalog);
                     }
                     if (Array.isArray(latestRemote.quoteHistory)) {
@@ -1714,7 +1717,8 @@
                         }
                     }
                 }
-                setSyncBadge('ok', '● Synchronisé');
+                const hhmm = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                setSyncBadge('ok', `● Synchro ${hhmm}`);
             } catch (e) {
                 setSyncBadge('err', '● Hors-ligne');
             }
