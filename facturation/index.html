@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facturation Revendeurs — CADRE PHOTO ET DECOR</title>
+  <style>
+    :root {
+      --primary: #1e293b;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.45; }
+
+    /* LOGIN SCREEN */
+    #login-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 20px;
+    }
+    .login-box {
+      background: #fff; padding: 32px; border-radius: 12px; width: 100%; max-width: 380px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
+    }
+    .login-box h1 { font-size: 1.25rem; color: var(--primary); margin-bottom: 4px; text-align: center; }
+    .login-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 24px; text-align: center; }
+
+    /* HEADER & NAV */
+    header {
+      background: var(--primary); color: #fff; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    header h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.3px; }
+    header span { font-size: 0.8rem; color: #cbd5e1; display: block; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .tabs {
+      display: flex; background: #fff; border-bottom: 1px solid var(--border);
+      padding: 0 16px; overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 14px 18px; border: none; background: none; font-weight: 600; font-size: 0.9rem;
+      color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .container { max-width: 1150px; margin: 20px auto; padding: 0 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 16px; color: var(--primary); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    /* FORMS */
+    .grid { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-size: 0.92rem; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(180,83,9,0.15); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 6px; border: none; font-weight: 600;
+      font-size: 0.88rem; cursor: pointer; transition: 0.15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-dark:hover { background: #334155; }
+    .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    /* TABLES */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f1f5f9; font-weight: 700; color: var(--primary); font-size: 0.8rem; text-transform: uppercase; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    }
+    .badge-paid { background: var(--success-bg); color: var(--success); }
+    .badge-unpaid { background: var(--danger-bg); color: var(--danger); }
+
+    .pay-check {
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+      padding: 4px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; font-size: 0.8rem;
+    }
+    .pay-check input { width: auto; cursor: pointer; }
+
+    .summary-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .stat-card .lbl { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .stat-card .val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; color: var(--primary); }
+
+    .hidden { display: none !important; }
+
+    /* MODAL / PRINT INVOICE */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.7);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+    }
+    .modal-content {
+      background: #fff; width: 100%; max-width: 800px; max-height: 92vh; overflow-y: auto;
+      border-radius: 10px; padding: 28px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4);
+    }
+
+    .invoice-paper { color: #000; }
+    .inv-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #000; padding-bottom: 14px; margin-bottom: 18px; gap: 16px; }
+    .inv-company h2 { font-size: 1.25rem; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .inv-company p { font-size: 0.85rem; color: #334155; }
+    .inv-meta { text-align: right; }
+    .inv-meta h3 { font-size: 1.2rem; color: var(--accent); margin-bottom: 4px; }
+    .inv-client-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px 16px; border-radius: 6px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 0; margin: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ÉCRAN DE CONNEXION -->
+  <div id="login-screen">
+    <div class="login-box">
+      <h1>CADRE PHOTO ET DECOR</h1>
+      <p>Espace Facturation & Suivi Revendeurs</p>
+      <form id="login-form">
+        <div style="margin-bottom: 14px;">
+          <label>Identifiant</label>
+          <input type="text" id="login-user" required autocomplete="username" placeholder="Identifiant" />
+        </div>
+        <div style="margin-bottom: 18px;">
+          <label>Mot de passe</label>
+          <input type="password" id="login-pass" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <p id="login-error" style="color:#b91c1c; font-size:0.82rem; margin-bottom:10px; display:none;">Identifiant ou mot de passe incorrect.</p>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Se connecter</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APPLICATION PRINCIPALE -->
+  <div id="app" class="hidden">
+    <header class="no-print">
+      <div>
+        <h1>CADRE PHOTO ET DECOR — Facturation</h1>
+        <span>Centre Commercial Arkadia, Box 02, 1er étage, Analakely, Antananarivo</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline btn-sm" onclick="exportBackup()">Exporter sauvegarde</button>
+        <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
+          Importer <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
+        </label>
+        <button class="btn btn-danger btn-sm" onclick="logout()">Déconnexion</button>
+      </div>
+    </header>
+
+    <div class="tabs no-print">
+      <button class="tab-btn active" onclick="switchTab('tab-new', this)">+ Nouvelle Facture</button>
+      <button class="tab-btn" onclick="switchTab('tab-list', this)">Factures & Paiements</button>
+      <button class="tab-btn" onclick="switchTab('tab-annual', this)">Bilan Annuel Revendeurs</button>
+      <button class="tab-btn" onclick="switchTab('tab-resellers', this)">Gérer les Revendeurs</button>
+    </div>
+
+    <div class="container no-print">
+
+      <!-- ONGLET 1 : NOUVELLE FACTURE -->
+      <div id="tab-new" class="tab-panel">
+        <div class="card">
+          <div class="card-title">
+            <span>1. Informations de la facture</span>
+            <button class="btn btn-outline btn-sm" onclick="quickAddReseller()">+ Nouveau revendeur</button>
+          </div>
+          <div class="grid grid-3">
+            <div>
+              <label>Revendeur *</label>
+              <select id="inv-reseller"></select>
+            </div>
+            <div>
+              <label>Numéro de facture *</label>
+              <input type="text" id="inv-number" placeholder="Ex: FAC-2026-001" />
+            </div>
+            <div>
+              <label>Date de facture *</label>
+              <input type="date" id="inv-date" />
+            </div>
+          </div>
+        </div>
+
+        <!-- AJOUT DEPUIS GRILLE PDF -->
+        <div class="card">
+          <div class="card-title">2A. Ajouter un cadre standard (Tarif Revendeur PDF)</div>
+          <div class="grid grid-4">
+            <div>
+              <label>Référence baguette</label>
+              <select id="std-ref" onchange="updateStdFormats()"></select>
+            </div>
+            <div>
+              <label>Format standard</label>
+              <select id="std-format" onchange="updateStdUnitPrice()"></select>
+            </div>
+            <div>
+              <label>Prix unitaire (Ar)</label>
+              <input type="number" id="std-price" />
+            </div>
+            <div>
+              <label>Quantité</label>
+              <input type="number" id="std-qty" value="1" min="1" />
+            </div>
+          </div>
+          <div style="margin-top: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span id="std-coef-info" style="font-size:0.82rem; color:var(--muted);"></span>
+            <button class="btn btn-primary" onclick="addStandardLine()">+ Ajouter cette ligne à la facture</button>
+          </div>
+        </div>
+
+        <!-- AJOUT DEPUIS CALCULATEUR PRO SUR-MESURE -->
+        <div class="card">
+          <div class="card-title">2B. Calculateur Sur-Mesure (Dimensions libres)</div>
+          <div class="grid grid-4">
+            <div>
+              <label>Référence baguette</label>
+              <select id="cus-ref" onchange="calcCustomFrame()"></select>
+            </div>
+            <div>
+              <label>Largeur (cm)</label>
+              <input type="number" id="cus-w" placeholder="Ex: 45" min="1" oninput="calcCustomFrame()" />
+            </div>
+            <div>
+              <label>Hauteur (cm)</label>
+              <input type="number" id="cus-h" placeholder="Ex: 65" min="1" oninput="calcCustomFrame()" />
+            </div>
+            <div>
+              <label>Quantité</label>
+              <input type="number" id="cus-qty" value="1" min="1" oninput="calcCustomFrame()" />
+            </div>
+          </div>
+
+          <div class="grid grid-4" style="margin-top:12px;">
+            <div>
+              <label>Finition / Verre</label>
+              <select id="cus-glass" onchange="calcCustomFrame()">
+                <option value="avec_verre">Avec Verre + Isorel</option>
+                <option value="sans_verre_isorel">Sans Verre (avec Isorel)</option>
+                <option value="toile_sans_verre">Toile sans verre (+20 000 Ar)</option>
+              </select>
+            </div>
+            <div>
+              <label>Marie-Louise</label>
+              <select id="cus-ml" onchange="calcCustomFrame()">
+                <option value="non">Non</option>
+                <option value="oui">Oui (L×H×6)</option>
+              </select>
+            </div>
+            <div>
+              <label>Prix unitaire calculé (Ar)</label>
+              <input type="number" id="cus-unit-price" readonly style="background:#f1f5f9; font-weight:700;" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button class="btn btn-dark" style="width:100%;" onclick="addCustomLine()">+ Ajouter sur-mesure</button>
+            </div>
+          </div>
+          <p id="cus-details" style="font-size:0.8rem; color:var(--muted); margin-top:8px;"></p>
+        </div>
+
+        <!-- LIGNES DE LA FACTURE EN COURS -->
+        <div class="card">
+          <div class="card-title">
+            <span>3. Détail de la facture en cours</span>
+            <span id="draft-total-badge" style="font-size:1.1rem; color:var(--accent);">Total : 0 Ar</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Désignation / Référence</th>
+                  <th>Format</th>
+                  <th class="num">P.U. (Ar)</th>
+                  <th class="num">Qté</th>
+                  <th class="num">Total (Ar)</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="draft-lines">
+                <tr><td colspan="6" style="text-align:center; color:var(--muted);">Aucun article ajouté pour le moment.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="margin-top: 18px; display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-outline" onclick="clearDraft()">Vider le brouillon</button>
+            <button class="btn btn-primary" onclick="saveInvoice(false)">Enregistrer (Non payée)</button>
+            <button class="btn btn-dark" onclick="saveInvoice(true)">Enregistrer & Générer PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONGLET 2 : LISTE DES FACTURES & PAIEMENTS -->
+      <div id="tab-list" class="tab-panel hidden">
+        <div class="summary-boxes">
+          <div class="stat-card">
+            <div class="lbl">Factures Non Payées (Sélection)</div>
+            <div class="val" id="stat-unpaid" style="color:var(--danger);">0 Ar</div>
+          </div>
+          <div class="stat-card">
+            <div class="lbl">Factures Payées (Sélection)</div>
+            <div class="val" id="stat-paid" style="color:var(--success);">0 Ar</div>
+          </div>
+          <div class="stat-card">
+            <div class="lbl">Chiffre d'Affaires Total</div>
+            <div class="val" id="stat-total">0 Ar</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Filtres de recherche</div>
+          <div class="grid grid-3">
+            <div>
+              <label>Filtrer par revendeur</label>
+              <select id="filter-reseller" onchange="renderInvoices()"></select>
+            </div>
+            <div>
+              <label>Statut de paiement</label>
+              <select id="filter-status" onchange="renderInvoices()">
+                <option value="all">Toutes les factures</option>
+                <option value="unpaid">Non payées uniquement</option>
+                <option value="paid">Payées uniquement</option>
+              </select>
+            </div>
+            <div>
+              <label>Année</label>
+              <select id="filter-year" onchange="renderInvoices()"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Liste des factures enregistrées</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>N° Facture</th>
+                  <th>Date</th>
+                  <th>Revendeur</th>
+                  <th class="num">Montant (Ar)</th>
+                  <th>Statut</th>
+                  <th>Action Paiement</th>
+                  <th>Document</th>
+                </tr>
+              </thead>
+              <tbody id="invoices-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONGLET 3 : BILAN ANNUEL -->
+      <div id="tab-annual" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>Chiffre d'affaires annuel par revendeur</span>
+            <div style="width:160px;">
+              <select id="annual-year" onchange="renderAnnual()"></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Revendeur</th>
+                  <th class="num">Nb Factures</th>
+                  <th class="num">Total Payé (Ar)</th>
+                  <th class="num">Reste à Payer (Ar)</th>
+                  <th class="num">Chiffre d'Affaires Annuel (Ar)</th>
+                </tr>
+              </thead>
+              <tbody id="annual-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONGLET 4 : GÉRER LES REVENDEURS -->
+      <div id="tab-resellers" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-title">Ajouter un nouveau revendeur</div>
+          <div style="display:flex; gap:10px; max-width:500px;">
+            <input type="text" id="new-reseller-name" placeholder="Nom du revendeur..." />
+            <button class="btn btn-primary" onclick="addResellerFromTab()">Ajouter</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Liste des revendeurs enregistrés</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nom du revendeur</th>
+                  <th class="num">Factures associées</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="resellers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODALE APERÇU & IMPRESSION FACTURE PDF -->
+  <div id="invoice-modal" class="modal-backdrop hidden">
+    <div class="modal-content">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border); gap:10px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <label class="pay-check" style="background:#f8fafc;">
+            <input type="checkbox" id="modal-paid-checkbox" onchange="togglePaidFromModal()" />
+            <span>Marquer comme PAYÉE</span>
+          </label>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="window.print()">Imprimer / Enregistrer PDF</button>
+          <button class="btn btn-outline" onclick="closeModal()">Fermer</button>
+        </div>
+      </div>
+
+      <div id="print-area" class="invoice-paper"></div>
+    </div>
+  </div>
+
+<script>
+  // --- AUTHENTIFICATION ---
+  const AUTH_USER = "admin";
+  const AUTH_PASS = "admin1234";
+
+  function checkAuth() {
+    if (sessionStorage.getItem("cpd_auth") === "1") {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app").classList.remove("hidden");
+    }
+  }
+
+  document.getElementById("login-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const u = document.getElementById("login-user").value.trim();
+    const p = document.getElementById("login-pass").value;
+    if (u === AUTH_USER && p === AUTH_PASS) {
+      sessionStorage.setItem("cpd_auth", "1");
+      document.getElementById("login-error").style.display = "none";
+      checkAuth();
+    } else {
+      document.getElementById("login-error").style.display = "block";
+    }
+  });
+
+  function logout() {
+    sessionStorage.removeItem("cpd_auth");
+    location.reload();
+  }
+
+  // --- GRILLES TARIFAIRES EXACTES ISSUES DU PDF ---
+  const FORMATS = [
+    "10x15", "13x18", "15x21", "18x24", "20x30", "A4 (21x29,7)",
+    "25x38", "30x40", "A3 (30x42)", "30x45", "40x50", "40x56/40x60", "50x75", "60x90"
+  ];
+
+  const PRICE_GRIDS = {
+    G100_SMALL: {
+      "10x15": 6500, "13x18": 8500, "15x21": 10000, "18x24": 13000, "20x30": 16500, "A4 (21x29,7)": 17000
+    },
+    G100_MED: {
+      "10x15": 6500, "13x18": 8500, "15x21": 10000, "18x24": 13000, "20x30": 16500, "A4 (21x29,7)": 17000,
+      "25x38": 23000, "30x40": 27000, "A3 (30x42)": 28000, "30x45": 29500
+    },
+    G160: {
+      "10x15": 9600, "13x18": 12400, "15x21": 14800, "18x24": 18000, "20x30": 22500, "A4 (21x29,7)": 23000,
+      "25x38": 30500, "30x40": 36000, "A3 (30x42)": 36900, "30x45": 38800
+    },
+    G200: {
+      "10x15": 11600, "13x18": 14900, "15x21": 17800, "18x24": 21500, "20x30": 26500, "A4 (21x29,7)": 27200,
+      "25x38": 35500, "30x40": 41000, "A3 (30x42)": 42500, "30x45": 44700,
+      "40x50": 58000, "40x56/40x60": 66200, "50x75": 91000, "60x90": 119000
+    },
+    G240: {
+      "10x15": 13500, "13x18": 17200, "15x21": 20500, "18x24": 24700, "20x30": 30500, "A4 (21x29,7)": 31200,
+      "25x38": 40500, "30x40": 46500, "A3 (30x42)": 48000, "30x45": 50500,
+      "40x50": 65000, "40x56/40x60": 74000, "50x75": 100000, "60x90": 130000
+    },
+    G275: {
+      "10x15": 15000, "13x18": 19500, "15x21": 23000, "18x24": 27800, "20x30": 34000, "A4 (21x29,7)": 34900,
+      "25x38": 45000, "30x40": 51500, "A3 (30x42)": 53200, "30x45": 56000,
+      "40x50": 71000, "40x56/40x60": 81000, "50x75": 110000, "60x90": 141000
+    },
+    G310_A: {
+      "10x15": 17000, "13x18": 21500, "15x21": 25500, "18x24": 30500, "20x30": 37500, "A4 (21x29,7)": 38500,
+      "25x38": 49500, "30x40": 56500, "A3 (30x42)": 58500, "30x45": 61200,
+      "40x50": 77500, "40x56/40x60": 88000, "50x75": 118500, "60x90": 152000
+    },
+    G310_B: {
+      "10x15": 15600, "13x18": 19000, "15x21": 22500, "18x24": 26500, "20x30": 32000, "A4 (21x29,7)": 33000,
+      "25x38": 40500, "30x40": 45000, "A3 (30x42)": 46000, "30x45": 49000,
+      "40x50": 59500, "40x56/40x60": 66000, "50x75": 84600, "60x90": 103000
+    },
+    G350: {
+      "10x15": 19000, "13x18": 24000, "15x21": 28500, "18x24": 34000, "20x30": 41500, "A4 (21x29,7)": 42500,
+      "25x38": 54500, "30x40": 62000, "A3 (30x42)": 64000, "30x45": 67200,
+      "40x50": 85000, "40x56/40x60": 96000, "50x75": 128000, "60x90": 164000
+    },
+    G370: {
+      "10x15": 20000, "13x18": 25500, "15x21": 30000, "18x24": 35600, "20x30": 43500, "A4 (21x29,7)": 44500,
+      "25x38": 57000, "30x40": 65000, "A3 (30x42)": 67000, "30x45": 70000,
+      "40x50": 88500, "40x56/40x60": 100000, "50x75": 133000, "60x90": 170000
+    },
+    G450: {
+      "10x15": 24000, "13x18": 30000, "15x21": 35500, "18x24": 42500, "20x30": 51500, "A4 (21x29,7)": 52500,
+      "25x38": 67000, "30x40": 76000, "A3 (30x42)": 78500, "30x45": 82000,
+      "40x50": 103000, "40x56/40x60": 116000, "50x75": 153000, "60x90": 194000
+    },
+    G500: {
+      "10x15": 26500, "13x18": 33500, "15x21": 39000, "18x24": 46500, "20x30": 56500, "A4 (21x29,7)": 57500,
+      "25x38": 73000, "30x40": 83000, "A3 (30x42)": 85500, "30x45": 89500,
+      "40x50": 112000, "40x56/40x60": 126000, "50x75": 166000, "60x90": 209000
+    },
+    G550_600: {
+      "10x15": 29000, "13x18": 36500, "15x21": 39200, "18x24": 50500, "20x30": 61500, "A4 (21x29,7)": 63000,
+      "25x38": 79500, "30x40": 90000, "A3 (30x42)": 93000, "30x45": 97000,
+      "40x50": 104500, "40x56/40x60": 136000, "50x75": 178000, "60x90": 224000
+    }
+  };
+
+  const CATALOG = [
+    // Coef 100
+    ...["131","20","315","DEC","17","318","22/23/24"].map(r => ({ ref: r, coef: 100, grid: "G100_MED" })),
+    ...["LOTUS BLACK","3890-BLACK"].map(r => ({ ref: r, coef: 100, grid: "G100_SMALL" })),
+    // Coef 160
+    ...["252","LOTUS BLA","5Q/5C","3690","5070","21","7-BL/7-WH","26-243","28","3270-GOLD","224/226","BEECH","212/213"].map(r => ({ ref: r, coef: 160, grid: "G160" })),
+    // Coef 200
+    ...["533","555","56-543","532","29","2602-B","8-66","314","CHIC","RITZ","GLITZ","2115","610","152","30-0K","41","35/38","374","0-/43-22","1B/CURVY","CHER","53-BLACK","3300"].map(r => ({ ref: r, coef: 200, grid: "G200" })),
+    // Coef 240
+    ...["Ref 42-45","ZEAL","DIV","EMP","PRISM","PRIM","JULIET","X7","198","XYL-BL","421","45-0R","X32"].map(r => ({ ref: r, coef: 240, grid: "G240" })),
+    // Coef 275
+    ...["A-","63-391","41-244","402-HD","Ref 30"].map(r => ({ ref: r, coef: 275, grid: "G275" })),
+    // Coef 310
+    ...["K51","GLOBE","Ref 43","VISION","40-(37/25/29)"].map(r => ({ ref: r, coef: 310, grid: "G310_A" })),
+    ...["T36","11380","GILDE","Ref 42"].map(r => ({ ref: r, coef: 310, grid: "G310_B" })),
+    // Coef 350
+    ...["EDGE","ZESTE","OAK","EIFFEL","PALLA BLACK","BLOOM"].map(r => ({ ref: r, coef: 350, grid: "G350" })),
+    // Coef 370
+    ...["10A-09","GLAMOUR","3260-BLACK","FERN","AS-27","95-28","SHINE GOLD","Ref 49","VIRTUO","241","00-371","BELLA","VEL"].map(r => ({ ref: r, coef: 370, grid: "G370" })),
+    // Coef 450
+    ...["48","B7","69","Ref 59"].map(r => ({ ref: r, coef: 450, grid: "G450" })),
+    // Coef 500
+    ...["Ref X80","PRECISE","76","2A-(18/17)","6A/6-268","ELEGANT","PICASSO","3370-2","VENUS","SUPERIOR"].map(r => ({ ref: r, coef: 500, grid: "G500" })),
+    // Coef 550 & 600
+    { ref: "80-A1", coef: 550, grid: "G550_600" },
+    ...["78-8A","X8-5A","81-2X","83-4L","VIST","TIMBER","CORAL","SPECIAL","392-SIL","HERITAGE","ESPRIT","ZENITH","90-2X"].map(r => ({ ref: r, coef: 600, grid: "G550_600" }))
+  ];
+
+  // --- STOCKAGE LOCAL ---
+  const DEFAULT_RESELLERS = [
+    "Fujifilm",
+    "Charifou city",
+    "Charifou waterfront",
+    "Charifou Photo service",
+    "Dmt Analakely",
+    "Dmt Zoom",
+    "Adnan Arc en ciel",
+    "Hatim Taheraly",
+    "YMAGOO"
+  ];
+
+  let resellers = JSON.parse(localStorage.getItem("cpd_resellers")) || DEFAULT_RESELLERS;
+  let invoices = JSON.parse(localStorage.getItem("cpd_invoices")) || [];
+  let draftLines = [];
+  let currentModalInvoiceId = null;
+
+  function persistData() {
+    localStorage.setItem("cpd_resellers", JSON.stringify(resellers));
+    localStorage.setItem("cpd_invoices", JSON.stringify(invoices));
+  }
+
+  function formatAr(n) {
+    return Math.round(n).toLocaleString("fr-FR") + " Ar";
+  }
+
+  // --- INITIALISATION UI ---
+  function init() {
+    checkAuth();
+    document.getElementById("inv-date").valueAsDate = new Date();
+
+    // Remplir sélecteurs références
+    const stdRefSel = document.getElementById("std-ref");
+    const cusRefSel = document.getElementById("cus-ref");
+    CATALOG.forEach((item, idx) => {
+      const opt1 = new Option(`${item.ref} (Coef ${item.coef})`, idx);
+      const opt2 = new Option(`${item.ref} (Coef ${item.coef})`, idx);
+      stdRefSel.add(opt1);
+      cusRefSel.add(opt2);
+    });
+
+    updateStdFormats();
+    refreshResellerSelects();
+    refreshYearSelects();
+    renderInvoices();
+    renderAnnual();
+    renderResellersTab();
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(tabId).classList.remove("hidden");
+    btn.classList.add("active");
+
+    if (tabId === "tab-list") renderInvoices();
+    if (tabId === "tab-annual") renderAnnual();
+    if (tabId === "tab-resellers") renderResellersTab();
+  }
+
+  // --- GESTION REVENDEURS ---
+  function refreshResellerSelects() {
+    const invSel = document.getElementById("inv-reseller");
+    const filSel = document.getElementById("filter-reseller");
+    const prevInv = invSel.value;
+    const prevFil = filSel.value;
+
+    invSel.innerHTML = "";
+    filSel.innerHTML = '<option value="all">Tous les revendeurs</option>';
+
+    resellers.forEach(r => {
+      invSel.add(new Option(r, r));
+      filSel.add(new Option(r, r));
+    });
+
+    if (resellers.includes(prevInv)) invSel.value = prevInv;
+    if (resellers.includes(prevFil)) filSel.value = prevFil;
+  }
+
+  function quickAddReseller() {
+    const name = prompt("Nom du nouveau revendeur :");
+    if (name && name.trim()) {
+      const clean = name.trim();
+      if (!resellers.includes(clean)) {
+        resellers.push(clean);
+        persistData();
+        refreshResellerSelects();
+        renderResellersTab();
+      }
+      document.getElementById("inv-reseller").value = clean;
+    }
+  }
+
+  function addResellerFromTab() {
+    const inp = document.getElementById("new-reseller-name");
+    const clean = inp.value.trim();
+    if (!clean) return;
+    if (resellers.includes(clean)) {
+      alert("Ce revendeur existe déjà.");
+      return;
+    }
+    resellers.push(clean);
+    inp.value = "";
+    persistData();
+    refreshResellerSelects();
+    renderResellersTab();
+  }
+
+  function removeReseller(name) {
+    if (!confirm(`Supprimer le revendeur "${name}" de la liste ? (Ses factures existantes seront conservées)`)) return;
+    resellers = resellers.filter(r => r !== name);
+    persistData();
+    refreshResellerSelects();
+    renderResellersTab();
+  }
+
+  function renderResellersTab() {
+    const tbody = document.getElementById("resellers-tbody");
+    tbody.innerHTML = "";
+    resellers.forEach(r => {
+      const count = invoices.filter(i => i.reseller === r).length;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${r}</strong></td>
+        <td class="num">${count}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="removeReseller('${r.replace(/'/g, "\\'")}')">Supprimer</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // --- TARIFS STANDARDS PDF ---
+  function updateStdFormats() {
+    const idx = document.getElementById("std-ref").value;
+    const item = CATALOG[idx];
+    const grid = PRICE_GRIDS[item.grid];
+    const fmtSel = document.getElementById("std-format");
+    const prevFmt = fmtSel.value;
+    fmtSel.innerHTML = "";
+
+    Object.keys(grid).forEach(fmt => {
+      fmtSel.add(new Option(`${fmt} — ${grid[fmt].toLocaleString("fr-FR")} Ar`, fmt));
+    });
+
+    if (grid[prevFmt]) fmtSel.value = prevFmt;
+    document.getElementById("std-coef-info").textContent = `Coefficient baguette : ${item.coef} | ${Object.keys(grid).length} formats disponibles`;
+    updateStdUnitPrice();
+  }
+
+  function updateStdUnitPrice() {
+    const idx = document.getElementById("std-ref").value;
+    const item = CATALOG[idx];
+    const fmt = document.getElementById("std-format").value;
+    const price = PRICE_GRIDS[item.grid][fmt] || 0;
+    document.getElementById("std-price").value = price;
+  }
+
+  function addStandardLine() {
+    const idx = document.getElementById("std-ref").value;
+    const item = CATALOG[idx];
+    const fmt = document.getElementById("std-format").value;
+    const price = parseFloat(document.getElementById("std-price").value) || 0;
+    const qty = parseInt(document.getElementById("std-qty").value) || 1;
+
+    if (price <= 0 || qty <= 0) return;
+
+    draftLines.push({
+      desc: `Cadre Réf. ${item.ref}`,
+      format: fmt,
+      unitPrice: price,
+      qty: qty,
+      total: price * qty
+    });
+    renderDraft();
+  }
+
+  // --- CALCULATEUR SUR-MESURE ---
+  function roundAr(val) {
+    return Math.ceil(val / 500) * 500;
+  }
+
+  function calcCustomFrame() {
+    const idx = document.getElementById("cus-ref").value;
+    const item = CATALOG[idx];
+    const w = parseFloat(document.getElementById("cus-w").value) || 0;
+    const h = parseFloat(document.getElementById("cus-h").value) || 0;
+    const glassType = document.getElementById("cus-glass").value;
+    const hasMl = document.getElementById("cus-ml").value === "oui";
+
+    if (w <= 0 || h <= 0) {
+      document.getElementById("cus-unit-price").value = "";
+      document.getElementById("cus-details").textContent = "";
+      return;
+    }
+
+    const minDim = Math.min(w, h);
+    const maxDim = Math.max(w, h);
+    const isOver40x50 = (minDim > 40 || maxDim > 50);
+    const isOver60x90 = (minDim > 60 || maxDim > 90);
+
+    // Règle indice minimum 200 au-dessus de 40x50 sauf toile sans verre
+    let effectiveCoef = item.coef;
+    if (isOver40x50 && glassType !== "toile_sans_verre" && effectiveCoef < 200) {
+      effectiveCoef = 200;
+    }
+
+    const baguetteCost = (w + h) * 2 * effectiveCoef;
+    let glassCost = 0;
+    let backingCost = 0;
+    let extraCost = 0;
+
+    if (glassType === "avec_verre") {
+      glassCost = w * h * 12;
+      backingCost = w * h * 2;
+    } else if (glassType === "sans_verre_isorel") {
+      backingCost = w * h * 2;
+    } else if (glassType === "toile_sans_verre") {
+      extraCost += 20000;
+    }
+
+    const mlCost = hasMl ? (w * h * 6) : 0;
+    const largeSurcharge = isOver60x90 ? 45000 : 0;
+
+    const rawTotal = baguetteCost + glassCost + backingCost + mlCost + extraCost + largeSurcharge;
+    const rounded = roundAr(rawTotal);
+
+    document.getElementById("cus-unit-price").value = rounded;
+    document.getElementById("cus-details").textContent =
+      `Coef appliqué : ${effectiveCoef} | Brut : ${Math.round(rawTotal).toLocaleString("fr-FR")} Ar → Arrondi : ${rounded.toLocaleString("fr-FR")} Ar` +
+      (largeSurcharge ? " (incl. supplément grand format +45 000 Ar)" : "");
+  }
+
+  function addCustomLine() {
+    const idx = document.getElementById("cus-ref").value;
+    const item = CATALOG[idx];
+    const w = parseFloat(document.getElementById("cus-w").value) || 0;
+    const h = parseFloat(document.getElementById("cus-h").value) || 0;
+    const qty = parseInt(document.getElementById("cus-qty").value) || 1;
+    const unitPrice = parseFloat(document.getElementById("cus-unit-price").value) || 0;
+    const glassLabel = document.getElementById("cus-glass").selectedOptions[0].text.split("(")[0].trim();
+    const hasMl = document.getElementById("cus-ml").value === "oui";
+
+    if (w <= 0 || h <= 0 || unitPrice <= 0) {
+      alert("Veuillez saisir des dimensions valides.");
+      return;
+    }
+
+    draftLines.push({
+      desc: `Cadre Sur-mesure Réf. ${item.ref} (${glassLabel}${hasMl ? " + Marie-Louise" : ""})`,
+      format: `${w}x${h} cm`,
+      unitPrice: unitPrice,
+      qty: qty,
+      total: unitPrice * qty
+    });
+    renderDraft();
+  }
+
+  // --- GESTION BROUILLON FACTURE ---
+  function renderDraft() {
+    const tbody = document.getElementById("draft-lines");
+    tbody.innerHTML = "";
+    let grandTotal = 0;
+
+    if (draftLines.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Aucun article ajouté pour le moment.</td></tr>`;
+    } else {
+      draftLines.forEach((line, i) => {
+        grandTotal += line.total;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${line.desc}</td>
+          <td>${line.format}</td>
+          <td class="num">${line.unitPrice.toLocaleString("fr-FR")}</td>
+          <td class="num">${line.qty}</td>
+          <td class="num"><strong>${line.total.toLocaleString("fr-FR")}</strong></td>
+          <td style="text-align:right;"><button class="btn btn-danger btn-sm" onclick="removeDraftLine(${i})">✕</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+    document.getElementById("draft-total-badge").textContent = `Total : ${formatAr(grandTotal)}`;
+  }
+
+  function removeDraftLine(index) {
+    draftLines.splice(index, 1);
+    renderDraft();
+  }
+
+  function clearDraft() {
+    if (draftLines.length && !confirm("Vider les lignes de cette facture ?")) return;
+    draftLines = [];
+    document.getElementById("inv-number").value = "";
+    renderDraft();
+  }
+
+  function saveInvoice(openPdfAfter) {
+    const reseller = document.getElementById("inv-reseller").value;
+    const number = document.getElementById("inv-number").value.trim();
+    const date = document.getElementById("inv-date").value;
+
+    if (!reseller) return alert("Veuillez sélectionner un revendeur.");
+    if (!number) return alert("Veuillez saisir un numéro de facture.");
+    if (!date) return alert("Veuillez sélectionner une date.");
+    if (draftLines.length === 0) return alert("Ajoutez au moins un article à la facture.");
+
+    const total = draftLines.reduce((acc, l) => acc + l.total, 0);
+    const newInv = {
+      id: Date.now().toString(),
+      number: number,
+      date: date,
+      reseller: reseller,
+      lines: [...draftLines],
+      total: total,
+      paid: false
+    };
+
+    invoices.unshift(newInv);
+    persistData();
+    refreshYearSelects();
+
+    draftLines = [];
+    document.getElementById("inv-number").value = "";
+    renderDraft();
+    renderInvoices();
+    renderAnnual();
+
+    if (openPdfAfter) {
+      openInvoiceModal(newInv.id);
+    } else {
+      alert(`Facture ${newInv.number} enregistrée avec succès !`);
+    }
+  }
+
+  // --- SUIVI FACTURES & PAIEMENTS ---
+  function refreshYearSelects() {
+    const currentYear = new Date().getFullYear().toString();
+    const yearsSet = new Set([currentYear]);
+    invoices.forEach(inv => {
+      if (inv.date) yearsSet.add(inv.date.substring(0, 4));
+    });
+    const sortedYears = Array.from(yearsSet).sort().reverse();
+
+    const filYear = document.getElementById("filter-year");
+    const annYear = document.getElementById("annual-year");
+    const prevFil = filYear.value;
+    const prevAnn = annYear.value;
+
+    filYear.innerHTML = '<option value="all">Toutes les années</option>';
+    annYear.innerHTML = "";
+
+    sortedYears.forEach(y => {
+      filYear.add(new Option(y, y));
+      annYear.add(new Option(y, y));
+    });
+
+    if (prevFil) filYear.value = prevFil;
+    annYear.value = prevAnn || currentYear;
+  }
+
+  function togglePaid(id, isChecked) {
+    const inv = invoices.find(i => i.id === id);
+    if (!inv) return;
+    inv.paid = isChecked;
+    persistData();
+    renderInvoices();
+    renderAnnual();
+  }
+
+  function deleteInvoice(id) {
+    if (!confirm("Supprimer définitivement cette facture ?")) return;
+    invoices = invoices.filter(i => i.id !== id);
+    persistData();
+    renderInvoices();
+    renderAnnual();
+  }
+
+  function renderInvoices() {
+    const fRes = document.getElementById("filter-reseller").value;
+    const fSta = document.getElementById("filter-status").value;
+    const fYea = document.getElementById("filter-year").value;
+
+    const filtered = invoices.filter(inv => {
+      if (fRes !== "all" && inv.reseller !== fRes) return false;
+      if (fSta === "paid" && !inv.paid) return false;
+      if (fSta === "unpaid" && inv.paid) return false;
+      if (fYea !== "all" && !inv.date.startsWith(fYea)) return false;
+      return true;
+    });
+
+    let sumUnpaid = 0, sumPaid = 0;
+    const tbody = document.getElementById("invoices-tbody");
+    tbody.innerHTML = "";
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">Aucune facture trouvée pour ces critères.</td></tr>`;
+    } else {
+      filtered.forEach(inv => {
+        if (inv.paid) sumPaid += inv.total;
+        else sumUnpaid += inv.total;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${inv.number}</strong></td>
+          <td>${inv.date}</td>
+          <td>${inv.reseller}</td>
+          <td class="num"><strong>${formatAr(inv.total)}</strong></td>
+          <td>
+            <span class="badge ${inv.paid ? "badge-paid" : "badge-unpaid"}">
+              ${inv.paid ? "PAYÉE" : "NON PAYÉE"}
+            </span>
+          </td>
+          <td>
+            <label class="pay-check">
+              <input type="checkbox" ${inv.paid ? "checked" : ""} onchange="togglePaid('${inv.id}', this.checked)" />
+              <span>Payé</span>
+            </label>
+          </td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-dark btn-sm" onclick="openInvoiceModal('${inv.id}')">Facture / PDF</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteInvoice('${inv.id}')">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("stat-unpaid").textContent = formatAr(sumUnpaid);
+    document.getElementById("stat-paid").textContent = formatAr(sumPaid);
+    document.getElementById("stat-total").textContent = formatAr(sumPaid + sumUnpaid);
+  }
+
+  // --- BILAN ANNUEL ---
+  function renderAnnual() {
+    const year = document.getElementById("annual-year").value || new Date().getFullYear().toString();
+    const yearInvoices = invoices.filter(i => i.date && i.date.startsWith(year));
+
+    const allNames = new Set(resellers);
+    yearInvoices.forEach(i => allNames.add(i.reseller));
+
+    const tbody = document.getElementById("annual-tbody");
+    tbody.innerHTML = "";
+
+    let totCount = 0, totPaid = 0, totUnpaid = 0, totAll = 0;
+
+    Array.from(allNames).forEach(name => {
+      const list = yearInvoices.filter(i => i.reseller === name);
+      const paid = list.filter(i => i.paid).reduce((s, i) => s + i.total, 0);
+      const unpaid = list.filter(i => !i.paid).reduce((s, i) => s + i.total, 0);
+      const total = paid + unpaid;
+
+      totCount += list.length;
+      totPaid += paid;
+      totUnpaid += unpaid;
+      totAll += total;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${name}</strong></td>
+        <td class="num">${list.length}</td>
+        <td class="num" style="color:var(--success);">${formatAr(paid)}</td>
+        <td class="num" style="color:var(--danger);">${formatAr(unpaid)}</td>
+        <td class="num"><strong>${formatAr(total)}</strong></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const trTot = document.createElement("tr");
+    trTot.style.background = "#f1f5f9";
+    trTot.innerHTML = `
+      <td><strong>TOTAL GÉNÉRAL (${year})</strong></td>
+      <td class="num"><strong>${totCount}</strong></td>
+      <td class="num" style="color:var(--success);"><strong>${formatAr(totPaid)}</strong></td>
+      <td class="num" style="color:var(--danger);"><strong>${formatAr(totUnpaid)}</strong></td>
+      <td class="num"><strong>${formatAr(totAll)}</strong></td>
+    `;
+    tbody.appendChild(trTot);
+  }
+
+  // --- MODALE DOCUMENT FACTURE / PDF ---
+  function openInvoiceModal(id) {
+    const inv = invoices.find(i => i.id === id);
+    if (!inv) return;
+    currentModalInvoiceId = id;
+
+    document.getElementById("modal-paid-checkbox").checked = inv.paid;
+
+    const rowsHtml = inv.lines.map(l => `
+      <tr>
+        <td>${l.desc}</td>
+        <td>${l.format}</td>
+        <td class="num">${l.unitPrice.toLocaleString("fr-FR")} Ar</td>
+        <td class="num">${l.qty}</td>
+        <td class="num"><strong>${l.total.toLocaleString("fr-FR")} Ar</strong></td>
+      </tr>
+    `).join("");
+
+    document.getElementById("print-area").innerHTML = `
+      <div class="inv-header">
+        <div class="inv-company">
+          <h2>CADRE PHOTO ET DECOR</h2>
+          <p>Centre Commercial Arkadia, Box 02, 1er étage<br>Analakely, Antananarivo</p>
+        </div>
+        <div class="inv-meta">
+          <h3>FACTURE N° ${inv.number}</h3>
+          <p><strong>Date :</strong> ${inv.date}</p>
+          <p><strong>Statut :</strong> ${inv.paid ? "PAYÉE" : "NON PAYÉE"}</p>
+        </div>
+      </div>
+
+      <div class="inv-client-box">
+        <div>
+          <span style="font-size:0.78rem; color:#64748b; text-transform:uppercase; font-weight:700;">Facturé au revendeur :</span>
+          <div style="font-size:1.1rem; font-weight:800; margin-top:2px;">${inv.reseller}</div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Désignation</th>
+            <th>Format</th>
+            <th class="num">Prix Unitaire</th>
+            <th class="num">Qté</th>
+            <th class="num">Montant</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="num" style="font-size:1rem; padding-top:14px;"><strong>TOTAL À PAYER :</strong></td>
+            <td class="num" style="font-size:1.1rem; padding-top:14px;"><strong>${formatAr(inv.total)}</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div style="margin-top:36px; display:flex; justify-content:space-between; font-size:0.85rem; color:#475569;">
+        <div>Cachet et signature fournisseur</div>
+        <div>Signature revendeur</div>
+      </div>
+    `;
+
+    document.getElementById("invoice-modal").classList.remove("hidden");
+  }
+
+  function togglePaidFromModal() {
+    if (!currentModalInvoiceId) return;
+    const isChecked = document.getElementById("modal-paid-checkbox").checked;
+    togglePaid(currentModalInvoiceId, isChecked);
+    openInvoiceModal(currentModalInvoiceId);
+  }
+
+  function closeModal() {
+    document.getElementById("invoice-modal").classList.add("hidden");
+    currentModalInvoiceId = null;
+  }
+
+  // --- SAUVEGARDE EXPORT / IMPORT ---
+  function exportBackup() {
+    const data = { resellers, invoices, exportedAt: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `sauvegarde-factures-cpd-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (Array.isArray(parsed.resellers) && Array.isArray(parsed.invoices)) {
+          resellers = parsed.resellers;
+          invoices = parsed.invoices;
+          persistData();
+          refreshResellerSelects();
+          refreshYearSelects();
+          renderInvoices();
+          renderAnnual();
+          renderResellersTab();
+          alert("Sauvegarde restaurée avec succès !");
+        } else {
+          alert("Fichier de sauvegarde invalide.");
+        }
+      } catch (err) {
+        alert("Erreur lors de la lecture du fichier.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  init();
+</script>
+</body>
+</html>
