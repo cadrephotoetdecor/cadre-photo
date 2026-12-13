@@ -59,13 +59,17 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
       padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-    .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 16px; color: var(--primary); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .card-title {
+      font-size: 1.05rem; font-weight: 700; margin-bottom: 16px; color: var(--primary);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
 
     /* FORMS */
     .grid { display: grid; gap: 12px; }
     .grid-2 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
     .grid-3 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
     .grid-4 { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+    .grid-5 { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
 
     label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     input, select {
@@ -189,6 +193,8 @@
 
       <!-- ONGLET 1 : NOUVELLE FACTURE -->
       <div id="tab-new" class="tab-panel">
+
+        <!-- INFOS FACTURE -->
         <div class="card">
           <div class="card-title">
             <span>1. Informations de la facture</span>
@@ -210,36 +216,9 @@
           </div>
         </div>
 
-        <!-- AJOUT DEPUIS GRILLE PDF -->
+        <!-- 2A. PREMIER BLOC : CALCUL PRO SUR-MESURE -->
         <div class="card">
-          <div class="card-title">2A. Ajouter un cadre standard (Tarif Revendeur PDF)</div>
-          <div class="grid grid-4">
-            <div>
-              <label>Référence baguette</label>
-              <select id="std-ref" onchange="updateStdFormats()"></select>
-            </div>
-            <div>
-              <label>Format standard</label>
-              <select id="std-format" onchange="updateStdUnitPrice()"></select>
-            </div>
-            <div>
-              <label>Prix unitaire (Ar)</label>
-              <input type="number" id="std-price" />
-            </div>
-            <div>
-              <label>Quantité</label>
-              <input type="number" id="std-qty" value="1" min="1" />
-            </div>
-          </div>
-          <div style="margin-top: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <span id="std-coef-info" style="font-size:0.82rem; color:var(--muted);"></span>
-            <button class="btn btn-primary" onclick="addStandardLine()">+ Ajouter cette ligne à la facture</button>
-          </div>
-        </div>
-
-        <!-- AJOUT DEPUIS CALCULATEUR PRO SUR-MESURE -->
-        <div class="card">
-          <div class="card-title">2B. Calculateur Sur-Mesure (Dimensions libres)</div>
+          <div class="card-title">2A. Calcul Pro Sur-Mesure (Dimensions libres)</div>
           <div class="grid grid-4">
             <div>
               <label>Référence baguette</label>
@@ -280,10 +259,63 @@
               <input type="number" id="cus-unit-price" readonly style="background:#f1f5f9; font-weight:700;" />
             </div>
             <div style="display:flex; align-items:flex-end;">
-              <button class="btn btn-dark" style="width:100%;" onclick="addCustomLine()">+ Ajouter sur-mesure</button>
+              <button class="btn btn-dark" style="width:100%;" onclick="addCustomLine()">+ Ajouter calcul pro</button>
             </div>
           </div>
           <p id="cus-details" style="font-size:0.8rem; color:var(--muted); margin-top:8px;"></p>
+        </div>
+
+        <!-- 2B. DEUXIÈME BLOC : TARIF REVENDEUR PDF -->
+        <div class="card">
+          <div class="card-title">2B. Grille Tarif Revendeur (PDF)</div>
+          <div class="grid grid-4">
+            <div>
+              <label>Référence baguette</label>
+              <select id="std-ref" onchange="updateStdFormats()"></select>
+            </div>
+            <div>
+              <label>Format standard</label>
+              <select id="std-format" onchange="updateStdUnitPrice()"></select>
+            </div>
+            <div>
+              <label>Prix unitaire (Ar)</label>
+              <input type="number" id="std-price" />
+            </div>
+            <div>
+              <label>Quantité</label>
+              <input type="number" id="std-qty" value="1" min="1" />
+            </div>
+          </div>
+          <div style="margin-top: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span id="std-coef-info" style="font-size:0.82rem; color:var(--muted);"></span>
+            <button class="btn btn-primary" onclick="addStandardLine()">+ Ajouter ligne PDF</button>
+          </div>
+        </div>
+
+        <!-- 2C. TROISIÈME BLOC : SAISIE MANUELLE LIBRE -->
+        <div class="card">
+          <div class="card-title">2C. Ligne Libre (Quantité, Désignation, Prix & Total)</div>
+          <div class="grid grid-5">
+            <div>
+              <label>Quantité</label>
+              <input type="number" id="free-qty" value="1" min="1" oninput="updateFreeTotal()" />
+            </div>
+            <div style="grid-column: span 2;">
+              <label>Désignation (texte libre)</label>
+              <input type="text" id="free-desc" placeholder="Ex: Tirage photo 30x45 / Livraison / Pose..." />
+            </div>
+            <div>
+              <label>Prix unitaire (Ar)</label>
+              <input type="number" id="free-price" placeholder="0" min="0" oninput="updateFreeTotal()" />
+            </div>
+            <div>
+              <label>Total ligne (Ar)</label>
+              <input type="number" id="free-total" placeholder="0" min="0" />
+            </div>
+          </div>
+          <div style="margin-top: 12px; display:flex; justify-content:flex-end;">
+            <button class="btn btn-dark" onclick="addFreeLine()">+ Ajouter ligne libre</button>
+          </div>
         </div>
 
         <!-- LIGNES DE LA FACTURE EN COURS -->
@@ -484,11 +516,6 @@
   }
 
   // --- GRILLES TARIFAIRES EXACTES ISSUES DU PDF ---
-  const FORMATS = [
-    "10x15", "13x18", "15x21", "18x24", "20x30", "A4 (21x29,7)",
-    "25x38", "30x40", "A3 (30x42)", "30x45", "40x50", "40x56/40x60", "50x75", "60x90"
-  ];
-
   const PRICE_GRIDS = {
     G100_SMALL: {
       "10x15": 6500, "13x18": 8500, "15x21": 10000, "18x24": 13000, "20x30": 16500, "A4 (21x29,7)": 17000
@@ -554,29 +581,18 @@
   };
 
   const CATALOG = [
-    // Coef 100
     ...["131","20","315","DEC","17","318","22/23/24"].map(r => ({ ref: r, coef: 100, grid: "G100_MED" })),
     ...["LOTUS BLACK","3890-BLACK"].map(r => ({ ref: r, coef: 100, grid: "G100_SMALL" })),
-    // Coef 160
     ...["252","LOTUS BLA","5Q/5C","3690","5070","21","7-BL/7-WH","26-243","28","3270-GOLD","224/226","BEECH","212/213"].map(r => ({ ref: r, coef: 160, grid: "G160" })),
-    // Coef 200
     ...["533","555","56-543","532","29","2602-B","8-66","314","CHIC","RITZ","GLITZ","2115","610","152","30-0K","41","35/38","374","0-/43-22","1B/CURVY","CHER","53-BLACK","3300"].map(r => ({ ref: r, coef: 200, grid: "G200" })),
-    // Coef 240
     ...["Ref 42-45","ZEAL","DIV","EMP","PRISM","PRIM","JULIET","X7","198","XYL-BL","421","45-0R","X32"].map(r => ({ ref: r, coef: 240, grid: "G240" })),
-    // Coef 275
     ...["A-","63-391","41-244","402-HD","Ref 30"].map(r => ({ ref: r, coef: 275, grid: "G275" })),
-    // Coef 310
     ...["K51","GLOBE","Ref 43","VISION","40-(37/25/29)"].map(r => ({ ref: r, coef: 310, grid: "G310_A" })),
     ...["T36","11380","GILDE","Ref 42"].map(r => ({ ref: r, coef: 310, grid: "G310_B" })),
-    // Coef 350
     ...["EDGE","ZESTE","OAK","EIFFEL","PALLA BLACK","BLOOM"].map(r => ({ ref: r, coef: 350, grid: "G350" })),
-    // Coef 370
     ...["10A-09","GLAMOUR","3260-BLACK","FERN","AS-27","95-28","SHINE GOLD","Ref 49","VIRTUO","241","00-371","BELLA","VEL"].map(r => ({ ref: r, coef: 370, grid: "G370" })),
-    // Coef 450
     ...["48","B7","69","Ref 59"].map(r => ({ ref: r, coef: 450, grid: "G450" })),
-    // Coef 500
     ...["Ref X80","PRECISE","76","2A-(18/17)","6A/6-268","ELEGANT","PICASSO","3370-2","VENUS","SUPERIOR"].map(r => ({ ref: r, coef: 500, grid: "G500" })),
-    // Coef 550 & 600
     { ref: "80-A1", coef: 550, grid: "G550_600" },
     ...["78-8A","X8-5A","81-2X","83-4L","VIST","TIMBER","CORAL","SPECIAL","392-SIL","HERITAGE","ESPRIT","ZENITH","90-2X"].map(r => ({ ref: r, coef: 600, grid: "G550_600" }))
   ];
@@ -613,14 +629,11 @@
     checkAuth();
     document.getElementById("inv-date").valueAsDate = new Date();
 
-    // Remplir sélecteurs références
     const stdRefSel = document.getElementById("std-ref");
     const cusRefSel = document.getElementById("cus-ref");
     CATALOG.forEach((item, idx) => {
-      const opt1 = new Option(`${item.ref} (Coef ${item.coef})`, idx);
-      const opt2 = new Option(`${item.ref} (Coef ${item.coef})`, idx);
-      stdRefSel.add(opt1);
-      cusRefSel.add(opt2);
+      stdRefSel.add(new Option(`${item.ref} (Coef ${item.coef})`, idx));
+      cusRefSel.add(new Option(`${item.ref} (Coef ${item.coef})`, idx));
     });
 
     updateStdFormats();
@@ -713,7 +726,87 @@
     });
   }
 
-  // --- TARIFS STANDARDS PDF ---
+  // --- BLOC 2A : CALCUL PRO SUR-MESURE ---
+  function roundAr(val) {
+    return Math.ceil(val / 500) * 500;
+  }
+
+  function calcCustomFrame() {
+    const idx = document.getElementById("cus-ref").value;
+    const item = CATALOG[idx];
+    const w = parseFloat(document.getElementById("cus-w").value) || 0;
+    const h = parseFloat(document.getElementById("cus-h").value) || 0;
+    const glassType = document.getElementById("cus-glass").value;
+    const hasMl = document.getElementById("cus-ml").value === "oui";
+
+    if (w <= 0 || h <= 0) {
+      document.getElementById("cus-unit-price").value = "";
+      document.getElementById("cus-details").textContent = "";
+      return;
+    }
+
+    const minDim = Math.min(w, h);
+    const maxDim = Math.max(w, h);
+    const isOver40x50 = (minDim > 40 || maxDim > 50);
+    const isOver60x90 = (minDim > 60 || maxDim > 90);
+
+    let effectiveCoef = item.coef;
+    if (isOver40x50 && glassType !== "toile_sans_verre" && effectiveCoef < 200) {
+      effectiveCoef = 200;
+    }
+
+    const baguetteCost = (w + h) * 2 * effectiveCoef;
+    let glassCost = 0;
+    let backingCost = 0;
+    let extraCost = 0;
+
+    if (glassType === "avec_verre") {
+      glassCost = w * h * 12;
+      backingCost = w * h * 2;
+    } else if (glassType === "sans_verre_isorel") {
+      backingCost = w * h * 2;
+    } else if (glassType === "toile_sans_verre") {
+      extraCost += 20000;
+    }
+
+    const mlCost = hasMl ? (w * h * 6) : 0;
+    const largeSurcharge = isOver60x90 ? 45000 : 0;
+
+    const rawTotal = baguetteCost + glassCost + backingCost + mlCost + extraCost + largeSurcharge;
+    const rounded = roundAr(rawTotal);
+
+    document.getElementById("cus-unit-price").value = rounded;
+    document.getElementById("cus-details").textContent =
+      `Coef appliqué : ${effectiveCoef} | Brut : ${Math.round(rawTotal).toLocaleString("fr-FR")} Ar → Arrondi : ${rounded.toLocaleString("fr-FR")} Ar` +
+      (largeSurcharge ? " (incl. supplément grand format +45 000 Ar)" : "");
+  }
+
+  function addCustomLine() {
+    const idx = document.getElementById("cus-ref").value;
+    const item = CATALOG[idx];
+    const w = parseFloat(document.getElementById("cus-w").value) || 0;
+    const h = parseFloat(document.getElementById("cus-h").value) || 0;
+    const qty = parseInt(document.getElementById("cus-qty").value) || 1;
+    const unitPrice = parseFloat(document.getElementById("cus-unit-price").value) || 0;
+    const glassLabel = document.getElementById("cus-glass").selectedOptions[0].text.split("(")[0].trim();
+    const hasMl = document.getElementById("cus-ml").value === "oui";
+
+    if (w <= 0 || h <= 0 || unitPrice <= 0) {
+      alert("Veuillez saisir des dimensions valides.");
+      return;
+    }
+
+    draftLines.push({
+      desc: `Cadre Sur-mesure Réf. ${item.ref} (${glassLabel}${hasMl ? " + Marie-Louise" : ""})`,
+      format: `${w}x${h} cm`,
+      unitPrice: unitPrice,
+      qty: qty,
+      total: unitPrice * qty
+    });
+    renderDraft();
+  }
+
+  // --- BLOC 2B : TARIFS STANDARDS PDF ---
   function updateStdFormats() {
     const idx = document.getElementById("std-ref").value;
     const item = CATALOG[idx];
@@ -758,84 +851,39 @@
     renderDraft();
   }
 
-  // --- CALCULATEUR SUR-MESURE ---
-  function roundAr(val) {
-    return Math.ceil(val / 500) * 500;
+  // --- BLOC 2C : LIGNE LIBRE MANUELLE ---
+  function updateFreeTotal() {
+    const qty = parseFloat(document.getElementById("free-qty").value) || 0;
+    const price = parseFloat(document.getElementById("free-price").value) || 0;
+    document.getElementById("free-total").value = qty * price;
   }
 
-  function calcCustomFrame() {
-    const idx = document.getElementById("cus-ref").value;
-    const item = CATALOG[idx];
-    const w = parseFloat(document.getElementById("cus-w").value) || 0;
-    const h = parseFloat(document.getElementById("cus-h").value) || 0;
-    const glassType = document.getElementById("cus-glass").value;
-    const hasMl = document.getElementById("cus-ml").value === "oui";
+  function addFreeLine() {
+    const qty = parseInt(document.getElementById("free-qty").value) || 1;
+    const desc = document.getElementById("free-desc").value.trim();
+    const unitPrice = parseFloat(document.getElementById("free-price").value) || 0;
+    const totalVal = document.getElementById("free-total").value;
+    const total = totalVal !== "" ? parseFloat(totalVal) : (qty * unitPrice);
 
-    if (w <= 0 || h <= 0) {
-      document.getElementById("cus-unit-price").value = "";
-      document.getElementById("cus-details").textContent = "";
+    if (!desc) {
+      alert("Veuillez saisir une désignation.");
       return;
     }
 
-    const minDim = Math.min(w, h);
-    const maxDim = Math.max(w, h);
-    const isOver40x50 = (minDim > 40 || maxDim > 50);
-    const isOver60x90 = (minDim > 60 || maxDim > 90);
-
-    // Règle indice minimum 200 au-dessus de 40x50 sauf toile sans verre
-    let effectiveCoef = item.coef;
-    if (isOver40x50 && glassType !== "toile_sans_verre" && effectiveCoef < 200) {
-      effectiveCoef = 200;
-    }
-
-    const baguetteCost = (w + h) * 2 * effectiveCoef;
-    let glassCost = 0;
-    let backingCost = 0;
-    let extraCost = 0;
-
-    if (glassType === "avec_verre") {
-      glassCost = w * h * 12;
-      backingCost = w * h * 2;
-    } else if (glassType === "sans_verre_isorel") {
-      backingCost = w * h * 2;
-    } else if (glassType === "toile_sans_verre") {
-      extraCost += 20000;
-    }
-
-    const mlCost = hasMl ? (w * h * 6) : 0;
-    const largeSurcharge = isOver60x90 ? 25000 : 0;
-
-    const rawTotal = baguetteCost + glassCost + backingCost + mlCost + extraCost + largeSurcharge;
-    const rounded = roundAr(rawTotal);
-
-    document.getElementById("cus-unit-price").value = rounded;
-    document.getElementById("cus-details").textContent =
-      `Coef appliqué : ${effectiveCoef} | Brut : ${Math.round(rawTotal).toLocaleString("fr-FR")} Ar → Arrondi : ${rounded.toLocaleString("fr-FR")} Ar` +
-      (largeSurcharge ? " (incl. supplément grand format +45 000 Ar)" : "");
-  }
-
-  function addCustomLine() {
-    const idx = document.getElementById("cus-ref").value;
-    const item = CATALOG[idx];
-    const w = parseFloat(document.getElementById("cus-w").value) || 0;
-    const h = parseFloat(document.getElementById("cus-h").value) || 0;
-    const qty = parseInt(document.getElementById("cus-qty").value) || 1;
-    const unitPrice = parseFloat(document.getElementById("cus-unit-price").value) || 0;
-    const glassLabel = document.getElementById("cus-glass").selectedOptions[0].text.split("(")[0].trim();
-    const hasMl = document.getElementById("cus-ml").value === "oui";
-
-    if (w <= 0 || h <= 0 || unitPrice <= 0) {
-      alert("Veuillez saisir des dimensions valides.");
-      return;
-    }
+    const effectiveUnitPrice = unitPrice > 0 ? unitPrice : (qty > 0 ? total / qty : total);
 
     draftLines.push({
-      desc: `Cadre Sur-mesure Réf. ${item.ref} (${glassLabel}${hasMl ? " + Marie-Louise" : ""})`,
-      format: `${w}x${h} cm`,
-      unitPrice: unitPrice,
+      desc: desc,
+      format: "—",
+      unitPrice: effectiveUnitPrice,
       qty: qty,
-      total: unitPrice * qty
+      total: total
     });
+
+    document.getElementById("free-desc").value = "";
+    document.getElementById("free-price").value = "";
+    document.getElementById("free-total").value = "";
+    document.getElementById("free-qty").value = "1";
     renderDraft();
   }
 
